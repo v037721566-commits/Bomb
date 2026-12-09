@@ -49,8 +49,9 @@ svg{display:block;margin:0 auto}
 .left{display:flex;flex-direction:column;gap:6px;flex:none}
 .right{flex:1;min-height:0;min-width:0;display:flex}
 .plotcard{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
-.plotcard svg{flex:1 1 0;min-height:0;width:100%}
-.tot b{font-size:40px}
+.plotwrap{flex:1 1 0;min-height:0;position:relative}
+.plotwrap svg{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;margin:0}
+.tot b{font-size:38px}
 @media (orientation:landscape){
   .screen{flex-direction:row;gap:10px}
   .left{width:52%;gap:4px}
@@ -103,8 +104,8 @@ svg{display:block;margin:0 auto}
 <div class="right">
 <div class="card plotcard">
   <div class="plotbar"><label>三環靶靶心</label>
-    <select id="ctr"><option value="t">目標</option><option value="a">瞄準點</option></select></div>
-  <svg id="plot" viewBox="0 0 300 300"></svg>
+    <select id="ctr"><option value="t">目標</option><option value="a">瞄準點</option></select><button id="clr" style="margin-left:auto">清除</button></div>
+  <div class="plotwrap"><svg id="plot" viewBox="6 6 288 288"></svg></div>
   <div id="ptxt">–</div>
 </div>
 
@@ -126,11 +127,10 @@ svg{display:block;margin:0 auto}
   密位＝誤差÷斜距×1000；遠近另乘 sin(俯角)。1浬＝6076.12呎。系統＋人為＝√(遠近密位²＋左右密位²)。
   系統（排除人為瞄準偏差）：瞄準點以「偏離目標的米位」（×斜距÷1000＝呎）與「點鐘（磁北12點，如1030＝10:30）」輸入，方向與示意圖一致；彈著位置減去瞄準點位置後，再依同樣方式換算密位並開根號；未填視為0，瞄準點需斜距才能換算。
   三環靶半徑：75、150、300呎；圖以磁北朝上、東在右。未填斜距則不顯示密位。</details>
-  <button id="clr">清除</button>
-</div>
+  </div>
 
 <script>
-const VERSION="v1.12";
+const VERSION="v1.13";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 const NM=6076.12, RINGS=[75,150,300], D=Math.PI/180;
@@ -141,22 +141,23 @@ const parseClk=t=>{const d=String(t).replace(/\D/g,"");if(!d)return null;
 
 /* 磁北朝上：n=向北、e=向東（呎） */
 function plot(imp,aim,center){
+  const blank=!imp; if(blank){imp={n:0,e:0};aim={n:0,e:0}}
   const o=center==="a"?aim:{n:0,e:0};
   const I={n:imp.n-o.n,e:imp.e-o.e}, A={n:aim.n-o.n,e:aim.e-o.e};
   const rI=Math.hypot(I.n,I.e), rA=Math.hypot(A.n,A.e);
-  const R=Math.max(300,Math.max(rI,rA)*1.12), k=135/R;
-  let s=`<line x1="15" y1="150" x2="285" y2="150" stroke="var(--ln)"/><line x1="150" y1="15" x2="150" y2="285" stroke="var(--ln)"/>`;
+  const R=Math.max(300,Math.max(rI,rA)*1.12), k=141/R;
+  let s=`<line x1="8" y1="150" x2="292" y2="150" stroke="var(--ln)"/><line x1="150" y1="8" x2="150" y2="292" stroke="var(--ln)"/>`;
   RINGS.forEach(r=>{
     s+=`<circle cx="150" cy="150" r="${r*k}" fill="none" stroke="var(--sub)" stroke-width="1.5"/>`;
     s+=`<text x="${150+r*k*0.707+2}" y="${150-r*k*0.707-2}" font-size="11" fill="var(--sub)">${r}</text>`;
   });
-  s+=`<text x="150" y="11" font-size="12" text-anchor="middle" fill="var(--tx)">▲ 磁北 12</text>`;
+  s+=`<text x="150" y="17" font-size="12" text-anchor="middle" fill="var(--tx)">▲ 磁北 12</text>`;
   const px=p=>150+p.e*k, py=p=>150-p.n*k;
   if(center==="t"&&rA>0.01)
     {s+=`<path d="M${px(A)-6} ${py(A)}h12M${px(A)} ${py(A)-6}v12" stroke="var(--ac)" stroke-width="3"/>`;
     const left=px(A)>200, ty=py(A)<30?py(A)+20:py(A)-9;
     s+=`<text x="${px(A)+(left?-9:9)}" y="${ty}" font-size="13" font-weight="600" text-anchor="${left?'end':'start'}" fill="var(--ac)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${rA.toFixed(0)}呎</text>`;}
-  s+=`<circle cx="${px(I)}" cy="${py(I)}" r="6" fill="var(--rd)" stroke="#fff" stroke-width="1.5"/>`;
+  if(!blank)s+=`<circle cx="${px(I)}" cy="${py(I)}" r="6" fill="var(--rd)" stroke="#fff" stroke-width="1.5"/>`;
   $('plot').innerHTML=s;
   const ring=rI<=75?"第一圈內":rI<=150?"第二圈內":rI<=300?"第三圈內":"三環外";
   $('ptxt').innerHTML=`距${center==="a"?"瞄準點":"目標"} <b>${rI.toFixed(1)}</b> 呎，${ring}`+
@@ -172,7 +173,7 @@ function calc(){
   $('o_ang').textContent=ang===null?"–":ang.toFixed(1)+"°";
   const ids=["o_tot","o_tot2","o_along","o_cross","o_brg","o_mA","o_mC"];
   if(isNaN(d)||isNaN(hdg)||ang===null){
-    ids.forEach(i=>$(i).textContent="–");document.querySelectorAll('.tot u').forEach(u=>u.style.display='');$('plot').innerHTML="";
+    ids.forEach(i=>$(i).textContent="–");document.querySelectorAll('.tot u').forEach(u=>u.style.display='');plot(null,null,$('ctr').value);
     $('ptxt').textContent="請輸入航向、彈著點鐘與距離";return}
   const rel=(((ang-hdg)%360)+360)%360, r=rel*D;
   const imp={a:d*Math.cos(r), c:d*Math.sin(r)};
