@@ -11,62 +11,63 @@
 <title>彈著誤差密位換算</title>
 <style>
 :root{--bg:#f2f2f7;--card:#fff;--tx:#111;--sub:#6b6b70;--ac:#0a84ff;--ln:#d8d8de}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#f2f2f7;--sub:#9a9aa0;--ac:#0a84ff;--ln:#38383a}}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#f2f2f7;--sub:#9a9aa0;--ln:#38383a}}
 *{box-sizing:border-box}
+html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang TC",sans-serif;
-padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)}
-h1{font-size:22px;margin:0 0 14px}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
-label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
-label:first-child{margin-top:0}
-input,select{width:100%;font-size:20px;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx)}
-.row{display:flex;gap:10px}.row>div{flex:1}
-.res{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--ln)}
-.res:last-child{border:0}
-.res b{font-size:22px}.res span{color:var(--sub);font-size:14px}
-.big{font-size:26px;color:var(--ac)}
-small{color:var(--sub);display:block;margin-top:6px;line-height:1.5}
-button{width:100%;padding:12px;font-size:17px;border:0;border-radius:10px;background:var(--ln);color:var(--tx)}
+padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px);
+display:flex;flex-direction:column;gap:8px;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:baseline}
+h1{font-size:18px;margin:0}
+.ver{font-size:12px;color:var(--sub)}
+.card{background:var(--card);border-radius:12px;padding:10px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:12px;color:var(--sub);margin-bottom:2px}
+input,select{width:100%;font-size:17px;padding:7px 8px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
+.r{background:var(--bg);border-radius:8px;padding:6px 8px}
+.r span{display:block;font-size:11px;color:var(--sub)}
+.r b{font-size:18px}
+.r.m b{font-size:22px;color:var(--ac)}
+.foot{display:flex;gap:8px;align-items:center}
+button{padding:7px 14px;font-size:15px;border:0;border-radius:8px;background:var(--ln);color:var(--tx)}
+details{flex:1;font-size:11px;color:var(--sub);line-height:1.4}
+summary{font-size:12px}
 </style>
 </head>
 <body>
-<h1>彈著誤差密位換算</h1>
+<header><h1>彈著誤差密位換算</h1><span class="ver" id="ver"></span></header>
 
-<div class="card">
-  <label>航向（度，0–360）</label>
-  <input id="hdg" type="number" inputmode="decimal" placeholder="例：090">
-  <label>投彈俯角（度）</label>
-  <input id="dive" type="number" inputmode="decimal" placeholder="例：30">
-  <label>彈著距離（呎，彈著點離目標）</label>
-  <input id="dist" type="number" inputmode="decimal" placeholder="例：25">
-  <label>彈著點鐘方向（機頭方向＝12:00）</label>
-  <div class="row">
-    <div><select id="hh"></select></div>
-    <div><select id="mm"></select></div>
-  </div>
-  <label>投彈斜距（選填，算密位用）</label>
-  <div class="row"><div style="flex:2"><input id="rng" type="number" inputmode="decimal" placeholder="例：1.5"></div>
-  <div><select id="ru"><option value="nm">浬</option><option value="ft">呎</option></select></div></div>
+<div class="card g">
+  <div><label>航向（度）</label><input id="hdg" type="number" inputmode="decimal" placeholder="090"></div>
+  <div><label>投彈俯角（度）</label><input id="dive" type="number" inputmode="decimal" placeholder="30"></div>
+  <div><label>彈著距離（呎）</label><input id="dist" type="number" inputmode="decimal" placeholder="80"></div>
+  <div><label>投彈斜距（選填）</label>
+    <div style="display:flex;gap:4px"><input id="rng" type="number" inputmode="decimal" placeholder="1.5" style="flex:2">
+    <select id="ru" style="flex:1.2;padding:7px 2px"><option value="nm">浬</option><option value="ft">呎</option></select></div></div>
+  <div><label>鐘點（正北360＝12）</label><select id="hh"></select></div>
+  <div><label>分鐘</label><select id="mm"></select></div>
 </div>
 
-<div class="card" id="out">
-  <div class="res"><span>鐘點角度</span><b id="o_ang">–</b></div>
-  <div class="res"><span>遠(+)／近(−) 相對航向</span><b id="o_along">–</b></div>
-  <div class="res"><span>右(+)／左(−) 相對航向</span><b id="o_cross">–</b></div>
-  <div class="res"><span>彈著點絕對方位</span><b id="o_brg">–</b></div>
-  <div class="res"><span>遠近誤差（相對航向）</span><b id="o_mA" class="big">–</b></div>
-  <div class="res"><span>左右誤差（相對航向）</span><b id="o_mC" class="big">–</b></div>
+<div class="card g">
+  <div class="r m"><span>遠(+)／近(−) 密位</span><b id="o_mA">–</b></div>
+  <div class="r m"><span>右(+)／左(−) 密位</span><b id="o_mC">–</b></div>
+  <div class="r"><span>遠(+)／近(−) 呎</span><b id="o_along">–</b></div>
+  <div class="r"><span>右(+)／左(−) 呎</span><b id="o_cross">–</b></div>
+  <div class="r"><span>彈著方位（相對正北）</span><b id="o_ang">–</b></div>
+  <div class="r"><span>相對航向角度</span><b id="o_brg">–</b></div>
 </div>
 
-<div class="card"><button id="clr">清除</button>
-<small>
-算法：鐘點角 = 時×30° + 分×0.5°（順時針，12:00＝航向）。<br>
-遠近 = 距離×cos(角)；左右 = 距離×sin(角)。<br>
-密位（1密位＝1/1000 弧度）：左右 = 橫向誤差 ÷ 斜距 ×1000；遠近 = 沿航向誤差 × sin(俯角) ÷ 斜距 ×1000（投影到瞄準線垂直面）。斜距可選浬（1浬＝6076.12呎）或呎，未填則只顯示呎。
-</small></div>
+<div class="foot">
+  <details><summary>算法說明</summary>
+  鐘點以正北為12點：方位＝時×30°＋分×0.5°。相對航向角＝方位−航向。遠近＝距離×cos(相對角)，左右＝距離×sin(相對角)。
+  密位＝誤差÷斜距×1000；遠近另乘 sin(俯角)。1浬＝6076.12呎。誤差皆相對航向。未填斜距則不顯示密位。</details>
+  <button id="clr">清除</button>
+</div>
 
 <script>
-const $=id=>document.getElementById(id);
+const VERSION="v1.4";
+$=id=>document.getElementById(id);
+$('ver').textContent=VERSION;
 const hh=$('hh'),mm=$('mm');
 for(let h=1;h<=12;h++)hh.add(new Option(h+" 點",h%12));
 for(let m=0;m<60;m++)mm.add(new Option(String(m).padStart(2,'0')+" 分",m));
@@ -77,17 +78,19 @@ function calc(){
   const hdg=parseFloat($('hdg').value),dive=parseFloat($('dive').value),
         d=parseFloat($('dist').value),rngIn=parseFloat($('rng').value);
   const rng=$('ru').value==="nm"?rngIn*NM:rngIn;
-  const ang=(+hh.value)*30+(+mm.value)*0.5, r=ang*Math.PI/180;
+  const ang=(+hh.value)*30+(+mm.value)*0.5;
   $('o_ang').textContent=ang.toFixed(1)+"°";
-  if(isNaN(d)){["o_along","o_cross","o_brg","o_mA","o_mC"].forEach(i=>$(i).textContent="–");return}
+  const ids=["o_along","o_cross","o_brg","o_mA","o_mC"];
+  if(isNaN(d)||isNaN(hdg)){ids.forEach(i=>$(i).textContent="–");return}
+  const rel=(((ang-hdg)%360)+360)%360, r=rel*Math.PI/180;
   const along=d*Math.cos(r), cross=d*Math.sin(r);
-  $('o_along').textContent=f(along)+" 呎";
-  $('o_cross').textContent=f(cross)+" 呎";
-  $('o_brg').textContent=isNaN(hdg)?"–":(((hdg+ang)%360+360)%360).toFixed(1)+"°";
+  $('o_along').textContent=f(along);
+  $('o_cross').textContent=f(cross);
+  $('o_brg').textContent=rel.toFixed(1)+"°";
   if(rng>0){
     const s=isNaN(dive)?1:Math.sin(dive*Math.PI/180);
-    $('o_mA').textContent=f(along*s/rng*1000)+" 密位";
-    $('o_mC').textContent=f(cross/rng*1000)+" 密位";
+    $('o_mA').textContent=f(along*s/rng*1000);
+    $('o_mC').textContent=f(cross/rng*1000);
   }else{$('o_mA').textContent=$('o_mC').textContent="需斜距"}
 }
 document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));
