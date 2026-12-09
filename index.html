@@ -55,11 +55,8 @@ svg{width:100%;max-width:360px;display:block;margin:0 auto}
     <select id="ru" style="flex:1.3;padding:6px 2px"><option value="nm">浬</option><option value="ft">呎</option></select></div></div>
   <div><label>點鐘（正北12點）</label><select id="hh"></select></div>
   <div><label>分鐘</label><select id="mm"></select></div>
-  <div class="g3">
-    <div><label>瞄準點偏離目標（呎）</label><input id="adist" type="number" inputmode="decimal" placeholder="0"></div>
-    <div><label>瞄準點 點鐘</label><select id="ah"></select></div>
-    <div><label>分鐘</label><select id="am"></select></div>
-  </div>
+  <div><label>瞄準點 點鐘（如1030）</label><input id="ah" type="text" inputmode="numeric" placeholder="1030"></div>
+  <div><label>瞄準點偏離 米位</label><input id="am" type="number" inputmode="decimal" placeholder="0"></div>
 </div>
 
 <div class="card tot"><span>彈著米位</span><b id="o_tot">–</b></div>
@@ -85,20 +82,23 @@ svg{width:100%;max-width:360px;display:block;margin:0 auto}
   <details><summary>算法說明</summary>
   點鐘以正北為12點：方位＝時×30°＋分×0.5°。相對航向角＝方位−航向。遠近＝距離×cos(相對角)，左右＝距離×sin(相對角)。
   密位＝誤差÷斜距×1000；遠近另乘 sin(俯角)。1浬＝6076.12呎。彈著米位＝√(遠近密位²＋左右密位²)。
-  排除人為瞄準偏差：彈著位置減去瞄準點位置（瞄準點偏離目標的距離與點鐘，未填視為0）後，再同樣計算。
+  排除人為瞄準偏差：瞄準點以「偏離目標的米位」與「點鐘（正北12點，如1030＝10:30）」輸入，拆成相對航向的遠近、左右米位，再從彈著的遠近、左右密位扣除後開根號；未填視為0。
   三環靶半徑：75、150、300呎；圖上方為航向，右為右側。未填斜距則不顯示密位。</details>
   <button id="clr">清除</button>
 </div>
 
 <script>
-const VERSION="v1.6";
+const VERSION="v1.7";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
-for(const id of ["hh","ah"]){const s=$(id);for(let h=1;h<=12;h++)s.add(new Option(h+" 點",h%12));s.value=0}
-for(const id of ["mm","am"]){const s=$(id);for(let m=0;m<60;m++)s.add(new Option(String(m).padStart(2,'0')+" 分",m));s.value=0}
+for(const id of ["hh"]){const s=$(id);for(let h=1;h<=12;h++)s.add(new Option(h+" 點",h%12));s.value=0}
+for(const id of ["mm"]){const s=$(id);for(let m=0;m<60;m++)s.add(new Option(String(m).padStart(2,'0')+" 分",m));s.value=0}
 const NM=6076.12, RINGS=[75,150,300];
 const f=(v,d=1)=>(v>0?"+":"")+v.toFixed(d);
 const clk=(h,m)=>h*30+m*0.5;
+const parseClk=t=>{const d=String(t).replace(/\D/g,"");if(!d)return null;
+  let h,m;if(d.length<=2){h=+d;m=0}else{m=+d.slice(-2);h=+d.slice(0,-2)}
+  if(h<1||h>12||m>59)return null;return clk(h%12,m)};
 const vec=(d,ang,hdg)=>{const r=(((ang-hdg)%360)+360)%360*Math.PI/180;return{a:d*Math.cos(r),c:d*Math.sin(r)}};
 
 function plot(imp,aim,center){
@@ -125,15 +125,18 @@ function plot(imp,aim,center){
 }
 
 function calc(){
+  const s0=()=>isNaN(parseFloat($('dive').value))?1:Math.sin(parseFloat($('dive').value)*Math.PI/180);
   const hdg=parseFloat($('hdg').value),dive=parseFloat($('dive').value),
         d=parseFloat($('dist').value),rngIn=parseFloat($('rng').value),
-        ad=parseFloat($('adist').value)||0;
+        am=parseFloat($('am').value)||0, aang=parseClk($('ah').value);
   const rng=$('ru').value==="nm"?rngIn*NM:rngIn;
   const ang=clk(+$('hh').value,+$('mm').value);
   $('o_ang').textContent=ang.toFixed(1)+"°";
   const ids=["o_tot","o_tot2","o_along","o_cross","o_brg","o_mA","o_mC"];
   if(isNaN(d)||isNaN(hdg)){ids.forEach(i=>$(i).textContent="–");$('plot').innerHTML="";$('ptxt').textContent="請輸入航向與彈著距離";return}
-  const imp=vec(d,ang,hdg), aim=vec(ad,clk(+$('ah').value,+$('am').value),hdg);
+  const imp=vec(d,ang,hdg);
+  const aimRel=aang===null?0:(((aang-hdg)%360)+360)%360*Math.PI/180;
+  const aM=aang===null?{a:0,c:0}:{a:am*Math.cos(aimRel),c:am*Math.sin(aimRel)};
   const rel=(((ang-hdg)%360)+360)%360;
   $('o_along').textContent=f(imp.a);
   $('o_cross').textContent=f(imp.c);
@@ -143,14 +146,16 @@ function calc(){
     const mA=imp.a*s/rng*1000, mC=imp.c/rng*1000;
     $('o_mA').textContent=f(mA); $('o_mC').textContent=f(mC);
     $('o_tot').textContent=Math.hypot(mA,mC).toFixed(2);
-    const dA=(imp.a-aim.a)*s/rng*1000, dC=(imp.c-aim.c)/rng*1000;
+    const dA=mA-aM.a, dC=mC-aM.c;
     $('o_tot2').textContent=Math.hypot(dA,dC).toFixed(2);
   }else{["o_mA","o_mC","o_tot","o_tot2"].forEach(i=>$(i).textContent="需斜距")}
+  const sv=Math.max(s0(),0.001);
+  const aim=rng>0?{a:aM.a*rng/(1000*sv),c:aM.c*rng/1000}:{a:0,c:0};
   plot(imp,aim,$('ctr').value);
 }
 document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));
 $('clr').onclick=()=>{document.querySelectorAll('input').forEach(i=>i.value="");
-  ["hh","mm","ah","am"].forEach(i=>$(i).value=0);calc()};
+  ["hh","mm"].forEach(i=>$(i).value=0);calc()};
 calc();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
