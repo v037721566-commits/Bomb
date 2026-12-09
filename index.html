@@ -26,13 +26,15 @@ h1{font-size:18px;margin:0}
 .g3 label,.g2 label{white-space:nowrap}
 label{display:block;font-size:13px;color:var(--sub);margin-bottom:2px}
 input,select{width:100%;font-size:20px;padding:6px 6px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
-.r{background:var(--bg);border-radius:8px;padding:6px 8px}
-.r span{display:block;font-size:13px;color:var(--sub)}
-.r b{font-size:22px}
-.r.m b{font-size:26px;color:var(--ac)}
+.r{background:var(--bg);border-radius:8px;padding:4px 8px}
+.r span{display:block;font-size:11px;color:var(--sub)}
+.r b{font-size:16px}
+.r.m b{font-size:18px;color:var(--ac)}
 .tot{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tot span{font-size:20px;font-weight:600;line-height:1.2}
 .tot b{font-size:46px;color:var(--ac);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot b i{font-style:normal}
+.tot b u{text-decoration:none;font-size:16px;color:var(--sub);margin-left:4px;font-weight:400}
 .ttl{font-size:15px;color:var(--sub);margin-bottom:2px}
 .tot+.tot{border-top:1px solid var(--ln);margin-top:4px;padding-top:4px}
 .foot{display:flex;gap:8px;align-items:flex-start}
@@ -54,7 +56,7 @@ svg{width:100%;max-width:360px;display:block;margin:0 auto}
     <div><label>俯角（度）</label><input id="dive" type="number" inputmode="decimal" enterkeyhint="next"></div>
     <div><label>斜距（選填）</label>
       <div style="display:flex;gap:4px"><input id="rng" type="number" inputmode="decimal" enterkeyhint="next" style="flex:2;min-width:0">
-      <select id="ru" style="flex:1.2;min-width:0;padding:6px 0;font-size:17px"><option value="nm">浬</option><option value="ft">呎</option></select></div></div>
+      <select id="ru" style="flex:1.2;min-width:0;padding:6px 0;font-size:17px"><option value="ft">呎</option><option value="nm">浬</option></select></div></div>
   </div>
   <div class="g2">
     <div><label>彈著 點鐘（如1030）</label><input id="hc" type="text" inputmode="numeric" enterkeyhint="next"></div>
@@ -67,18 +69,9 @@ svg{width:100%;max-width:360px;display:block;margin:0 auto}
 </div>
 
 <div class="card">
-  <div class="ttl">相對航向之彈著誤差</div>
-  <div class="tot"><span>系統＋人為</span><b id="o_tot">–</b></div>
-  <div class="tot"><span>系統</span><b id="o_tot2">–</b></div>
-</div>
-
-<div class="card g">
-  <div class="r m"><span>遠(+)／近(−) 密位</span><b id="o_mA">–</b></div>
-  <div class="r m"><span>右(+)／左(−) 密位</span><b id="o_mC">–</b></div>
-  <div class="r"><span>遠(+)／近(−) 呎</span><b id="o_along">–</b></div>
-  <div class="r"><span>右(+)／左(−) 呎</span><b id="o_cross">–</b></div>
-  <div class="r"><span>彈著方位（相對正北）</span><b id="o_ang">–</b></div>
-  <div class="r"><span>相對航向角度</span><b id="o_brg">–</b></div>
+  <div class="ttl">相對航向之彈著誤差（單位：密位 mil）</div>
+  <div class="tot"><span>系統＋人為</span><b><i id="o_tot">–</i><u>密位</u></b></div>
+  <div class="tot"><span>系統</span><b><i id="o_tot2">–</i><u>密位</u></b></div>
 </div>
 
 <div class="card">
@@ -88,17 +81,26 @@ svg{width:100%;max-width:360px;display:block;margin:0 auto}
   <div id="ptxt">–</div>
 </div>
 
+<div class="card g">
+  <div class="r m"><span>遠(+)／近(−) 密位</span><b id="o_mA">–</b></div>
+  <div class="r m"><span>右(+)／左(−) 密位</span><b id="o_mC">–</b></div>
+  <div class="r"><span>遠(+)／近(−) 呎</span><b id="o_along">–</b></div>
+  <div class="r"><span>右(+)／左(−) 呎</span><b id="o_cross">–</b></div>
+  <div class="r"><span>彈著方位（相對磁北）</span><b id="o_ang">–</b></div>
+  <div class="r"><span>相對航向角度</span><b id="o_brg">–</b></div>
+</div>
+
 <div class="foot">
   <details><summary>算法說明</summary>
-  點鐘以正北為12點，輸入如1030＝10點30分；方位＝時×30°＋分×0.5°。相對航向角＝方位−航向。遠近＝距離×cos(相對角)，左右＝距離×sin(相對角)。
+  點鐘以磁北為12點，輸入如1030＝10點30分；方位＝時×30°＋分×0.5°。相對航向角＝方位−航向。遠近＝距離×cos(相對角)，左右＝距離×sin(相對角)。
   密位＝誤差÷斜距×1000；遠近另乘 sin(俯角)。1浬＝6076.12呎。系統＋人為＝√(遠近密位²＋左右密位²)。
-  系統（排除人為瞄準偏差）：瞄準點以「偏離目標的米位」與「點鐘（正北12點，如1030＝10:30）」輸入，拆成相對航向的遠近、左右米位，再從彈著的遠近、左右密位扣除後開根號；未填視為0。
-  三環靶半徑：75、150、300呎；圖以正北朝上、東在右。未填斜距則不顯示密位。</details>
+  系統（排除人為瞄準偏差）：瞄準點以「偏離目標的米位」（×斜距÷1000＝呎）與「點鐘（磁北12點，如1030＝10:30）」輸入，方向與示意圖一致；彈著位置減去瞄準點位置後，再依同樣方式換算密位並開根號；未填視為0，瞄準點需斜距才能換算。
+  三環靶半徑：75、150、300呎；圖以磁北朝上、東在右。未填斜距則不顯示密位。</details>
   <button id="clr">清除</button>
 </div>
 
 <script>
-const VERSION="v1.10";
+const VERSION="v1.11";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 const NM=6076.12, RINGS=[75,150,300], D=Math.PI/180;
@@ -107,7 +109,7 @@ const parseClk=t=>{const d=String(t).replace(/\D/g,"");if(!d)return null;
   let h,m;if(d.length<=2){h=+d;m=0}else{m=+d.slice(-2);h=+d.slice(0,-2)}
   if(h<1||h>12||m>59)return null;return (h%12)*30+m*0.5};
 
-/* 正北朝上：n=向北、e=向東（呎） */
+/* 磁北朝上：n=向北、e=向東（呎） */
 function plot(imp,aim,center){
   const o=center==="a"?aim:{n:0,e:0};
   const I={n:imp.n-o.n,e:imp.e-o.e}, A={n:aim.n-o.n,e:aim.e-o.e};
@@ -118,7 +120,7 @@ function plot(imp,aim,center){
     s+=`<circle cx="150" cy="150" r="${r*k}" fill="none" stroke="var(--sub)" stroke-width="1.5"/>`;
     s+=`<text x="${150+r*k*0.707+2}" y="${150-r*k*0.707-2}" font-size="11" fill="var(--sub)">${r}</text>`;
   });
-  s+=`<text x="150" y="11" font-size="12" text-anchor="middle" fill="var(--tx)">▲ 正北 12</text>`;
+  s+=`<text x="150" y="11" font-size="12" text-anchor="middle" fill="var(--tx)">▲ 磁北 12</text>`;
   const px=p=>150+p.e*k, py=p=>150-p.n*k;
   if(center==="t"&&rA>0.01)
     {s+=`<path d="M${px(A)-6} ${py(A)}h12M${px(A)} ${py(A)-6}v12" stroke="var(--ac)" stroke-width="3"/>`;
@@ -140,7 +142,7 @@ function calc(){
   $('o_ang').textContent=ang===null?"–":ang.toFixed(1)+"°";
   const ids=["o_tot","o_tot2","o_along","o_cross","o_brg","o_mA","o_mC"];
   if(isNaN(d)||isNaN(hdg)||ang===null){
-    ids.forEach(i=>$(i).textContent="–");$('plot').innerHTML="";
+    ids.forEach(i=>$(i).textContent="–");document.querySelectorAll('.tot u').forEach(u=>u.style.display='');$('plot').innerHTML="";
     $('ptxt').textContent="請輸入航向、彈著點鐘與距離";return}
   const rel=(((ang-hdg)%360)+360)%360, r=rel*D;
   const imp={a:d*Math.cos(r), c:d*Math.sin(r)};
@@ -149,17 +151,17 @@ function calc(){
   $('o_brg').textContent=rel.toFixed(1)+"°";
   const s=isNaN(dive)?1:Math.sin(dive*D);
   const ar=aang===null?0:(((aang-hdg)%360)+360)%360*D;
-  const aM={a:am*Math.cos(ar), c:am*Math.sin(ar)};
-  let aimF={a:0,c:0};
+  const L=(rng>0&&aang!==null)?am*rng/1000:0;
+  const aimF={a:L*Math.cos(ar), c:L*Math.sin(ar)};
+  document.querySelectorAll('.tot u').forEach(u=>u.style.display=rng>0?'':'none');
   if(rng>0){
     const mA=imp.a*s/rng*1000, mC=imp.c/rng*1000;
     $('o_mA').textContent=f(mA); $('o_mC').textContent=f(mC);
     $('o_tot').textContent=Math.hypot(mA,mC).toFixed(2);
-    $('o_tot2').textContent=Math.hypot(mA-aM.a,mC-aM.c).toFixed(2);
-    const sv=Math.max(s,0.001);
-    aimF={a:aM.a*rng/(1000*sv), c:aM.c*rng/1000};
+    const sA=(imp.a-aimF.a)*s/rng*1000, sC=(imp.c-aimF.c)/rng*1000;
+    $('o_tot2').textContent=Math.hypot(sA,sC).toFixed(2);
   }else{["o_mA","o_mC","o_tot","o_tot2"].forEach(i=>$(i).textContent="需斜距")}
-  /* 航向座標 → 正北座標 */
+  /* 航向座標 → 磁北座標 */
   const h=hdg*D, toNE=v=>({n:v.a*Math.cos(h)-v.c*Math.sin(h), e:v.a*Math.sin(h)+v.c*Math.cos(h)});
   plot({n:d*Math.cos(ang*D), e:d*Math.sin(ang*D)}, toNE(aimF), $('ctr').value);
 }
