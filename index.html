@@ -32,9 +32,9 @@ input,select{width:100%;font-size:20px;padding:6px 6px;border:1px solid var(--ln
 .r.m b{font-size:26px;color:var(--ac)}
 .tot{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tot span{font-size:20px;font-weight:600;line-height:1.2}
-.tot b{font-size:48px;color:var(--ac);font-variant-numeric:tabular-nums;white-space:nowrap}
-.tot.s span{font-size:16px}
-.tot.s b{font-size:38px}
+.tot b{font-size:46px;color:var(--ac);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ttl{font-size:15px;color:var(--sub);margin-bottom:2px}
+.tot+.tot{border-top:1px solid var(--ln);margin-top:4px;padding-top:4px}
 .foot{display:flex;gap:8px;align-items:flex-start}
 button{padding:8px 14px;font-size:16px;border:0;border-radius:8px;background:var(--ln);color:var(--tx)}
 details{flex:1;font-size:15px;color:var(--sub);line-height:1.5}
@@ -66,8 +66,11 @@ svg{width:100%;max-width:360px;display:block;margin:0 auto}
   </div>
 </div>
 
-<div class="card tot"><span>彈著米位</span><b id="o_tot">–</b></div>
-<div class="card tot s"><span>排除人為瞄準偏差之彈著米位</span><b id="o_tot2">–</b></div>
+<div class="card">
+  <div class="ttl">相對航向之彈著誤差</div>
+  <div class="tot"><span>系統＋人為</span><b id="o_tot">–</b></div>
+  <div class="tot"><span>系統</span><b id="o_tot2">–</b></div>
+</div>
 
 <div class="card g">
   <div class="r m"><span>遠(+)／近(−) 密位</span><b id="o_mA">–</b></div>
@@ -88,14 +91,14 @@ svg{width:100%;max-width:360px;display:block;margin:0 auto}
 <div class="foot">
   <details><summary>算法說明</summary>
   點鐘以正北為12點，輸入如1030＝10點30分；方位＝時×30°＋分×0.5°。相對航向角＝方位−航向。遠近＝距離×cos(相對角)，左右＝距離×sin(相對角)。
-  密位＝誤差÷斜距×1000；遠近另乘 sin(俯角)。1浬＝6076.12呎。彈著米位＝√(遠近密位²＋左右密位²)。
-  排除人為瞄準偏差：瞄準點以「偏離目標的米位」與「點鐘（正北12點，如1030＝10:30）」輸入，拆成相對航向的遠近、左右米位，再從彈著的遠近、左右密位扣除後開根號；未填視為0。
+  密位＝誤差÷斜距×1000；遠近另乘 sin(俯角)。1浬＝6076.12呎。系統＋人為＝√(遠近密位²＋左右密位²)。
+  系統（排除人為瞄準偏差）：瞄準點以「偏離目標的米位」與「點鐘（正北12點，如1030＝10:30）」輸入，拆成相對航向的遠近、左右米位，再從彈著的遠近、左右密位扣除後開根號；未填視為0。
   三環靶半徑：75、150、300呎；圖以正北朝上、東在右。未填斜距則不顯示密位。</details>
   <button id="clr">清除</button>
 </div>
 
 <script>
-const VERSION="v1.8";
+const VERSION="v1.9";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 const NM=6076.12, RINGS=[75,150,300], D=Math.PI/180;
