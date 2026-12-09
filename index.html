@@ -33,35 +33,36 @@ button{width:100%;padding:12px;font-size:17px;border:0;border-radius:10px;backgr
 <h1>彈著誤差密位換算</h1>
 
 <div class="card">
-  <label>飛機行前航向（度，0–360）</label>
+  <label>航向（度，0–360）</label>
   <input id="hdg" type="number" inputmode="decimal" placeholder="例：090">
   <label>投彈俯角（度）</label>
   <input id="dive" type="number" inputmode="decimal" placeholder="例：30">
-  <label>彈著距離（公尺，彈著點離目標）</label>
+  <label>彈著距離（呎，彈著點離目標）</label>
   <input id="dist" type="number" inputmode="decimal" placeholder="例：25">
   <label>彈著點鐘方向（機頭方向＝12:00）</label>
   <div class="row">
     <div><select id="hh"></select></div>
     <div><select id="mm"></select></div>
   </div>
-  <label>投彈斜距（公尺，選填，算密位用）</label>
-  <input id="rng" type="number" inputmode="decimal" placeholder="例：1500">
+  <label>投彈斜距（選填，算密位用）</label>
+  <div class="row"><div style="flex:2"><input id="rng" type="number" inputmode="decimal" placeholder="例：1.5"></div>
+  <div><select id="ru"><option value="nm">浬</option><option value="ft">呎</option></select></div></div>
 </div>
 
 <div class="card" id="out">
   <div class="res"><span>鐘點角度</span><b id="o_ang">–</b></div>
-  <div class="res"><span>遠(+)／近(−) 沿航向</span><b id="o_along">–</b></div>
-  <div class="res"><span>右(+)／左(−) 橫向</span><b id="o_cross">–</b></div>
+  <div class="res"><span>遠(+)／近(−) 相對航向</span><b id="o_along">–</b></div>
+  <div class="res"><span>右(+)／左(−) 相對航向</span><b id="o_cross">–</b></div>
   <div class="res"><span>彈著點絕對方位</span><b id="o_brg">–</b></div>
-  <div class="res"><span>遠近誤差 密位</span><b id="o_mA" class="big">–</b></div>
-  <div class="res"><span>左右誤差 密位</span><b id="o_mC" class="big">–</b></div>
+  <div class="res"><span>遠近誤差（相對航向）</span><b id="o_mA" class="big">–</b></div>
+  <div class="res"><span>左右誤差（相對航向）</span><b id="o_mC" class="big">–</b></div>
 </div>
 
 <div class="card"><button id="clr">清除</button>
 <small>
 算法：鐘點角 = 時×30° + 分×0.5°（順時針，12:00＝航向）。<br>
 遠近 = 距離×cos(角)；左右 = 距離×sin(角)。<br>
-密位（1密位＝1/1000 弧度）：左右 = 橫向誤差 ÷ 斜距 ×1000；遠近 = 沿航向誤差 × sin(俯角) ÷ 斜距 ×1000（投影到瞄準線垂直面）。未填斜距則只顯示公尺。
+密位（1密位＝1/1000 弧度）：左右 = 橫向誤差 ÷ 斜距 ×1000；遠近 = 沿航向誤差 × sin(俯角) ÷ 斜距 ×1000（投影到瞄準線垂直面）。斜距可選浬（1浬＝6076.12呎）或呎，未填則只顯示呎。
 </small></div>
 
 <script>
@@ -70,21 +71,23 @@ const hh=$('hh'),mm=$('mm');
 for(let h=1;h<=12;h++)hh.add(new Option(h+" 點",h%12));
 for(let m=0;m<60;m++)mm.add(new Option(String(m).padStart(2,'0')+" 分",m));
 hh.value=0;
+const NM=6076.12;
 const f=(v,d=1)=>(v>0?"+":"")+v.toFixed(d);
 function calc(){
   const hdg=parseFloat($('hdg').value),dive=parseFloat($('dive').value),
-        d=parseFloat($('dist').value),rng=parseFloat($('rng').value);
+        d=parseFloat($('dist').value),rngIn=parseFloat($('rng').value);
+  const rng=$('ru').value==="nm"?rngIn*NM:rngIn;
   const ang=(+hh.value)*30+(+mm.value)*0.5, r=ang*Math.PI/180;
   $('o_ang').textContent=ang.toFixed(1)+"°";
   if(isNaN(d)){["o_along","o_cross","o_brg","o_mA","o_mC"].forEach(i=>$(i).textContent="–");return}
   const along=d*Math.cos(r), cross=d*Math.sin(r);
-  $('o_along').textContent=f(along)+" m";
-  $('o_cross').textContent=f(cross)+" m";
+  $('o_along').textContent=f(along)+" 呎";
+  $('o_cross').textContent=f(cross)+" 呎";
   $('o_brg').textContent=isNaN(hdg)?"–":(((hdg+ang)%360+360)%360).toFixed(1)+"°";
   if(rng>0){
     const s=isNaN(dive)?1:Math.sin(dive*Math.PI/180);
-    $('o_mA').textContent=f(along*s/rng*1000)+" mil";
-    $('o_mC').textContent=f(cross/rng*1000)+" mil";
+    $('o_mA').textContent=f(along*s/rng*1000)+" 密位";
+    $('o_mC').textContent=f(cross/rng*1000)+" 密位";
   }else{$('o_mA').textContent=$('o_mC').textContent="需斜距"}
 }
 document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));
