@@ -58,6 +58,7 @@ header button{padding:4px 12px;font-size:15px;margin-left:8px}
 .tabs .tab{margin:0;padding:6px 10px;font-size:16px;font-weight:600}
 .tabs .tab.on{background:var(--ac);color:#fff}
 .tot b{font-size:38px}
+#v2 .tot span{font-size:17px}
 @media (orientation:landscape){
   .screen{display:flex;flex-direction:row;gap:10px;align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 6px)}
   .left{display:flex;flex-direction:column;width:52%;gap:4px;position:sticky;top:6px}
@@ -204,13 +205,13 @@ header button{padding:4px 12px;font-size:15px;margin-left:8px}
   沿航向（θ＝0°、180°）＝規格值×斜距÷1000÷(投彈高度÷斜距)；橫向（θ＝90°、270°）＝規格值×斜距÷1000。<br>
   <b>誤差規格值（呎，距靶心）</b>：由報靶點鐘與規格值（mr）算出，是報靶方向的規格邊界（紅點）距三環靶靶心的呎數；靶心選「瞄準點」時，改為距瞄準點。圖上紅點旁標示的就是這個呎數。<b>地面徑向誤差（距瞄準點）</b>則一律從瞄準點量起。<br>
   <b>三環靶</b>以磁北朝上、東在右；規格範圍的中心是瞄準點（由瞄準點點鐘與偏離米位換算，換算方式同「報靶誤差」頁）。<br>
-  藍色曲線是各方向的規格邊界；圓點與數字是<b>航向</b>各點鐘（航向＝12），把各點鐘的規格值連成封閉線；紅線與紅點是報靶點鐘方向的邊界。半徑75、150、300呎。<br>
+  藍色曲線是各方向的規格邊界；圓點與數字是<b>航向</b>各點鐘（航向＝12），把各點鐘的規格值連成封閉線；紅線從三環靶靶心畫到報靶點鐘方向的規格邊界（紅點）。半徑75、150、300呎。<br>
   1浬＝6076.12呎。點鐘輸入：1030＝10點30分。需填斜距、投彈高度與規格值。</details>
 </div>
 </div>
 
 <script>
-const VERSION="v1.23";
+const VERSION="v1.24";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 const NM=6076.12, RINGS=[75,150,300], D=Math.PI/180;
@@ -318,7 +319,7 @@ function plot2(d){
   });
   if(d.sel){
     const q=sh(d.sel.p);
-    s+=`<line x1="${px(A)}" y1="${py(A)}" x2="${px(q)}" y2="${py(q)}" stroke="var(--rd)" stroke-width="2"/>`;
+    s+=`<line x1="150" y1="150" x2="${px(q)}" y2="${py(q)}" stroke="var(--rd)" stroke-width="2"/>`;
     s+=`<circle cx="${px(q)}" cy="${py(q)}" r="5" fill="var(--rd)" stroke="#fff" stroke-width="1.5"/>`;
     const left=px(q)>220;
     s+=`<text x="${px(q)+(left?-8:8)}" y="${py(q)-8}" font-size="12" font-weight="600" text-anchor="${left?'end':'start'}" fill="var(--rd)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${d.sel.len.toFixed(0)}呎</text>`;
@@ -363,7 +364,7 @@ function calc2(){
     $('b_rel').textContent=rel.toFixed(1)+"°";
   }else{["b_ft","b_out","b_rel"].forEach(i=>$(i).textContent="–")}
   plot2({pts,hours,sel,aim:toNE(aimF)});
-  $('ptxt2').innerHTML=`規格範圍：沿航向 ±<b>${(E/s).toFixed(0)}</b> 呎、橫向 ±<b>${E.toFixed(0)}</b> 呎　<span style="color:var(--ac)">數字＝航向點鐘</span>`+(sel?`　<span style="color:var(--rd)">紅線＝報靶方向</span>`:"");
+  $('ptxt2').innerHTML=`規格範圍：沿航向 ±<b>${(E/s).toFixed(0)}</b> 呎、橫向 ±<b>${E.toFixed(0)}</b> 呎　<span style="color:var(--ac)">數字＝航向點鐘</span>`+(sel?`　<span style="color:var(--rd)">紅線＝靶心至報靶方向邊界</span>`:"");
 }
 const ORDER2=["hdg2","alt2","rng2","ah2","am2","hc2","spec"];
 ORDER2.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
