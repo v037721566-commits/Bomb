@@ -136,13 +136,13 @@ header button{padding:4px 12px;font-size:15px;margin-left:8px}
   <b>彈著誤差以航向為12點計算</b>：報靶相對角＝報靶方位−航向；橫向＝報靶距離×sin(相對角)，縱向＝報靶距離×cos(相對角)。<br>
   橫向地面誤差＝|橫向|÷斜距×1000；縱向地面誤差＝|縱向×(投彈高度÷斜距)|÷斜距×1000（單位：密位）。<br>
   系統＋人為（徑向密位誤差）＝√(橫向地面誤差²＋縱向地面誤差²)。<br>
-  系統（排除人為瞄準偏差）：瞄準點偏離＝米位×斜距÷1000（呎），方向為瞄準點點鐘（航向12點）；報靶位置減去瞄準點位置後，同樣換算並開根號。未填視為0，需有斜距。<br>
+  系統（排除人為瞄準偏差）：瞄準點偏離米位與「系統＋人為」同一單位（視線投影後的徑向密位），方向為瞄準點點鐘（航向12點）。換算成呎：偏離呎數＝米位×斜距÷1000÷√((投彈高度÷斜距×cosθ)²＋sin²θ)（θ為瞄準點點鐘角）；報靶位置減去瞄準點位置後，同樣換算並開根號。未填視為0，需有斜距。<br>
   <b>三環靶</b>以磁北為12點（磁北朝上、東在右）：報靶點依報靶點鐘畫出，瞄準點由航向轉成磁北方位後畫出。半徑75、150、300呎。<br>
   1浬＝6076.12呎。未填斜距或投彈高度則不顯示密位。</details>
   </div>
 
 <script>
-const VERSION="v1.17";
+const VERSION="v1.18";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 const NM=6076.12, RINGS=[75,150,300], D=Math.PI/180;
@@ -195,7 +195,8 @@ function calc(){
   const s=(rng>0&&alt>0)?Math.min(1,alt/rng):1;
   const ok=rng>0&&alt>0;
   const ar=aang===null?0:aang*D;   /* 瞄準點點鐘以航向為12點 */
-  const L=(rng>0&&aang!==null)?am*rng/1000:0;
+  const kk=Math.hypot(s*Math.cos(ar),Math.sin(ar));   /* 與系統＋人為同一密位單位（視線投影） */
+  const L=(rng>0&&aang!==null&&kk>0)?am*rng/1000/kk:0;
   const aimF={a:L*Math.cos(ar), c:L*Math.sin(ar)};
   document.querySelectorAll('.tot u').forEach(u=>u.style.display=ok?'':'none');
   if(ok){
