@@ -43,7 +43,7 @@ details{flex:1;font-size:18px;color:var(--sub);line-height:1.5}
 summary{font-size:20px}
 .plotbar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .plotbar label{margin:0;white-space:nowrap;font-size:15px}
-#ptxt{font-size:14px;text-align:center;margin-top:4px}
+#ptxt,#ptxt2{font-size:14px;text-align:center;margin-top:4px}
 svg{display:block;margin:0 auto}
 .screen,.left,.right{display:contents}
 .fixed{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 6px) 0 6px;display:flex;flex-direction:column;gap:6px}
@@ -52,6 +52,11 @@ svg{display:block;margin:0 auto}
 .plotwrap svg{width:100%;max-width:360px;height:auto;margin:0 auto}
 header{align-items:center}
 header button{padding:4px 12px;font-size:15px;margin-left:8px}
+.view{display:flex;flex-direction:column;gap:8px}
+.view[hidden]{display:none}
+.tabs{display:flex;gap:4px}
+.tabs .tab{margin:0;padding:6px 10px;font-size:16px;font-weight:600}
+.tabs .tab.on{background:var(--ac);color:#fff}
 .tot b{font-size:38px}
 @media (orientation:landscape){
   .screen{display:flex;flex-direction:row;gap:10px;align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 6px)}
@@ -59,7 +64,7 @@ header button{padding:4px 12px;font-size:15px;margin-left:8px}
   .fixed{position:static;padding:0;gap:4px}
   .right{display:block;flex:1;min-width:0}
   .plotwrap svg{width:min(100%,calc(100dvh - 90px));max-width:none}
-  h1{font-size:15px}
+  .tabs .tab{padding:3px 8px;font-size:14px}
   .card{padding:6px 8px}
   .g,.g3,.g2{gap:3px 6px}
   label{font-size:11px;margin-bottom:1px}
@@ -69,17 +74,18 @@ header button{padding:4px 12px;font-size:15px;margin-left:8px}
   .tot b{font-size:28px}
   .tot b u{font-size:12px}
   .tot+.tot{margin-top:2px;padding-top:2px}
-  #ptxt{font-size:12px;margin-top:2px}
+  #ptxt,#ptxt2{font-size:12px;margin-top:2px}
   .plotbar{margin-bottom:2px}
   .plotbar select{font-size:15px;padding:2px 6px}
 }
 </style>
 </head>
 <body>
+<div id="v1" class="view">
 <div class="screen">
 <div class="left">
 <div class="fixed">
-<header><h1>彈著誤差密位換算</h1><span><span class="ver" id="ver"></span><button id="clr">清除</button></span></header>
+<header><div class="tabs"><button class="tab on" data-t="1">報靶誤差</button><button class="tab" data-t="2">規格換算</button></div><span><span class="ver" id="ver"></span><button id="clr">清除</button></span></header>
 
 <div class="card g">
   <div class="g3">
@@ -140,9 +146,69 @@ header button{padding:4px 12px;font-size:15px;margin-left:8px}
   <b>三環靶</b>以磁北為12點（磁北朝上、東在右）：報靶點依報靶點鐘畫出，瞄準點由航向轉成磁北方位後畫出。半徑75、150、300呎。<br>
   1浬＝6076.12呎。未填斜距或投彈高度則不顯示密位。</details>
   </div>
+</div>
+
+<div id="v2" class="view" hidden>
+<div class="screen">
+<div class="left">
+<div class="fixed">
+<header><div class="tabs"><button class="tab" data-t="1">報靶誤差</button><button class="tab" data-t="2">規格換算</button></div><span><span class="ver" id="ver2"></span><button id="clr2">清除</button></span></header>
+
+<div class="card g">
+  <div class="g3">
+    <div><label>航向（度）</label><input id="hdg2" type="number" inputmode="decimal" enterkeyhint="next"></div>
+    <div><label>投彈高度（呎）</label><input id="alt2" type="number" inputmode="decimal" enterkeyhint="next"></div>
+    <div><label>斜距</label>
+      <div style="display:flex;gap:4px"><input id="rng2" type="number" inputmode="decimal" enterkeyhint="next" style="flex:2;min-width:0">
+      <select id="ru2" style="flex:1.2;min-width:0;padding:6px 0;font-size:17px"><option value="ft">呎</option><option value="nm">浬</option></select></div></div>
+  </div>
+  <div class="g2">
+    <div><label>瞄準點 點鐘（航向12點）</label><input id="ah2" type="text" inputmode="numeric" enterkeyhint="next"></div>
+    <div><label>瞄準點偏離 米位</label><input id="am2" type="number" inputmode="decimal" enterkeyhint="next"></div>
+  </div>
+  <div class="g2">
+    <div><label>報靶 點鐘（磁北12點）</label><input id="hc2" type="text" inputmode="numeric" enterkeyhint="next"></div>
+    <div><label>誤差規格值（mr）</label><input id="spec" type="number" inputmode="decimal" enterkeyhint="done"></div>
+  </div>
+</div>
+</div>
+
+<div class="card">
+  <div class="ttl">報靶點鐘方向之地面徑向誤差</div>
+  <div class="tot"><span>地面徑向誤差</span><b><i id="b_out">–</i><u>呎</u></b></div>
+</div>
+</div>
+<div class="right">
+<div class="card plotcard">
+  <div class="plotbar"><label>三環靶靶心</label>
+    <select id="ctr2"><option value="t">目標</option><option value="a">瞄準點</option></select></div>
+  <div class="plotwrap"><svg id="plot2" viewBox="6 6 288 288"></svg></div>
+  <div id="ptxt2">–</div>
+</div>
+</div>
+</div>
+
+<div class="card g">
+  <div class="r m"><span>沿航向規格範圍（呎）</span><b id="b_fwd">–</b></div>
+  <div class="r m"><span>橫向規格範圍（呎）</span><b id="b_lat">–</b></div>
+  <div class="r"><span>報靶相對航向角度</span><b id="b_rel">–</b></div>
+  <div class="r"><span>報靶方向邊界距目標（呎）</span><b id="b_dist">–</b></div>
+</div>
+
+<div class="foot">
+  <details><summary>算法說明</summary>
+  此處同樣用「視線投影法」：誤差規格值（mr）是視線投影後的徑向密位誤差，換算成地面呎數。<br>
+  <b>地面徑向誤差</b>＝規格值×斜距÷1000÷√((投彈高度÷斜距×cosθ)²＋sin²θ)，θ＝該方向相對航向的角度（航向＝0°）。<br>
+  <b>報靶點鐘</b>以<b>磁北</b>為12點：θ＝報靶方位−航向。<b>瞄準點點鐘</b>以<b>航向</b>為12點。<br>
+  沿航向（θ＝0°、180°）＝規格值×斜距÷1000÷(投彈高度÷斜距)；橫向（θ＝90°、270°）＝規格值×斜距÷1000。<br>
+  <b>三環靶</b>以磁北朝上、東在右；規格範圍的中心是瞄準點（由瞄準點點鐘與偏離米位換算，換算方式同「報靶誤差」頁）。<br>
+  藍色曲線是各方向的規格邊界；圓點與數字是<b>航向</b>各點鐘（航向＝12），把各點鐘的規格值連成封閉線；紅線與紅點是報靶點鐘方向的邊界。半徑75、150、300呎。<br>
+  1浬＝6076.12呎。點鐘輸入：1030＝10點30分。需填斜距、投彈高度與規格值。</details>
+</div>
+</div>
 
 <script>
-const VERSION="v1.18";
+const VERSION="v1.19";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 const NM=6076.12, RINGS=[75,150,300], D=Math.PI/180;
@@ -185,7 +251,7 @@ function calc(){
   $('o_ang').textContent=ang===null?"–":ang.toFixed(1)+"°";
   const ids=["o_tot","o_tot2","o_along","o_cross","o_brg","o_mA","o_mC"];
   if(isNaN(d)||isNaN(hdg)||ang===null){
-    ids.forEach(i=>$(i).textContent="–");document.querySelectorAll('.tot u').forEach(u=>u.style.display='');plot(null,null,$('ctr').value);
+    ids.forEach(i=>$(i).textContent="–");document.querySelectorAll('#v1 .tot u').forEach(u=>u.style.display='');plot(null,null,$('ctr').value);
     $('ptxt').textContent="請輸入航向、報靶點鐘與距離";return}
   const rel=(((ang-hdg)%360)+360)%360, r=rel*D;
   const imp={a:d*Math.cos(r), c:d*Math.sin(r)};
@@ -198,7 +264,7 @@ function calc(){
   const kk=Math.hypot(s*Math.cos(ar),Math.sin(ar));   /* 與系統＋人為同一密位單位（視線投影） */
   const L=(rng>0&&aang!==null&&kk>0)?am*rng/1000/kk:0;
   const aimF={a:L*Math.cos(ar), c:L*Math.sin(ar)};
-  document.querySelectorAll('.tot u').forEach(u=>u.style.display=ok?'':'none');
+  document.querySelectorAll('#v1 .tot u').forEach(u=>u.style.display=ok?'':'none');
   if(ok){
     const mA=imp.a*s/rng*1000, mC=imp.c/rng*1000;
     $('o_mA').textContent=Math.abs(mA).toFixed(2); $('o_mC').textContent=Math.abs(mC).toFixed(2);
@@ -218,9 +284,105 @@ ORDER.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   const nx=ORDER[i+1];
   if(nx){$(nx).focus();$(nx).select&&$(nx).select()}else $(id).blur();
 }));
-document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));
-$('clr').onclick=()=>{document.querySelectorAll('input').forEach(i=>i.value="");calc();$('hdg').focus()};
+document.querySelectorAll('#v1 input,#v1 select').forEach(e=>e.addEventListener('input',calc));
+$('clr').onclick=()=>{document.querySelectorAll('#v1 input').forEach(i=>i.value="");calc();$('hdg').focus()};
 calc();
+
+/* ================= 規格換算頁 ================= */
+$('ver2').textContent=VERSION;
+const num=id=>parseFloat($(id).value);
+function plot2(d){
+  /* d = {pts,hours,sel,aim,center}；座標皆為磁北座標 n/e（呎） */
+  const center=$('ctr2').value;
+  let s="";
+  if(!d){
+    s=`<line x1="8" y1="150" x2="292" y2="150" stroke="var(--ln)"/><line x1="150" y1="8" x2="150" y2="292" stroke="var(--ln)"/>`;
+    RINGS.forEach(r=>{s+=`<circle cx="150" cy="150" r="${r*141/300}" fill="none" stroke="var(--sub)" stroke-width="1.5"/><text x="${150+r*141/300*0.707+2}" y="${150-r*141/300*0.707-2}" font-size="11" fill="var(--sub)">${r}</text>`});
+    s+=`<text x="150" y="17" font-size="12" text-anchor="middle" fill="var(--tx)">▲ 磁北 12</text>`;
+    $('plot2').innerHTML=s;return}
+  const o=center==="a"?d.aim:{n:0,e:0};
+  const sh=p=>({n:p.n-o.n,e:p.e-o.e});
+  const pts=d.pts.map(sh), A=sh(d.aim);
+  const maxd=Math.max(...pts.map(p=>Math.hypot(p.n,p.e)),Math.hypot(A.n,A.e));
+  const R=Math.max(300,maxd*1.12), k=141/R;
+  const px=p=>150+p.e*k, py=p=>150-p.n*k;
+  s+=`<line x1="8" y1="150" x2="292" y2="150" stroke="var(--ln)"/><line x1="150" y1="8" x2="150" y2="292" stroke="var(--ln)"/>`;
+  RINGS.forEach(r=>{
+    s+=`<circle cx="150" cy="150" r="${r*k}" fill="none" stroke="var(--sub)" stroke-width="1.5"/>`;
+    s+=`<text x="${150+r*k*0.707+2}" y="${150-r*k*0.707-2}" font-size="11" fill="var(--sub)">${r}</text>`;
+  });
+  s+=`<text x="150" y="17" font-size="12" text-anchor="middle" fill="var(--tx)">▲ 磁北 12</text>`;
+  s+=`<path d="M${pts.map(p=>px(p).toFixed(1)+" "+py(p).toFixed(1)).join("L")}Z" fill="var(--ac)" fill-opacity="0.10" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  d.hours.forEach(h=>{
+    const p=sh(h.p), dx=px(p)-px(A), dy=py(p)-py(A), m=Math.hypot(dx,dy)||1;
+    s+=`<circle cx="${px(p)}" cy="${py(p)}" r="3" fill="var(--ac)"/>`;
+    s+=`<text x="${px(p)+dx/m*9}" y="${py(p)+dy/m*9+4}" font-size="10" text-anchor="middle" fill="var(--ac)" stroke="var(--card)" stroke-width="2.5" paint-order="stroke">${h.n}</text>`;
+  });
+  if(d.sel){
+    const q=sh(d.sel.p);
+    s+=`<line x1="${px(A)}" y1="${py(A)}" x2="${px(q)}" y2="${py(q)}" stroke="var(--rd)" stroke-width="2"/>`;
+    s+=`<circle cx="${px(q)}" cy="${py(q)}" r="5" fill="var(--rd)" stroke="#fff" stroke-width="1.5"/>`;
+    const left=px(q)>220;
+    s+=`<text x="${px(q)+(left?-8:8)}" y="${py(q)-8}" font-size="12" font-weight="600" text-anchor="${left?'end':'start'}" fill="var(--rd)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${d.sel.len.toFixed(0)}呎</text>`;
+  }
+  const rA=Math.hypot(A.n,A.e);
+  if(center==="t"&&rA>0.01){
+    s+=`<path d="M${px(A)-6} ${py(A)}h12M${px(A)} ${py(A)-6}v12" stroke="var(--tx)" stroke-width="3"/>`;
+  }else if(center==="a"){
+    s+=`<path d="M${px(A)-6} ${py(A)}h12M${px(A)} ${py(A)-6}v12" stroke="var(--tx)" stroke-width="3"/>`;
+  }
+  $('plot2').innerHTML=s;
+}
+
+function calc2(){
+  const hdg=num('hdg2'), alt=num('alt2'), rngIn=num('rng2'), spec=num('spec'),
+        am=parseFloat($('am2').value)||0, aang=parseClk($('ah2').value), ang=parseClk($('hc2').value);
+  const rng=$('ru2').value==="nm"?rngIn*NM:rngIn;
+  const outs=["b_out","b_fwd","b_lat","b_rel","b_dist"];
+  if(!(rng>0&&alt>0&&spec>0)||isNaN(hdg)){
+    outs.forEach(i=>$(i).textContent="–");plot2(null);
+    $('ptxt2').textContent="請輸入航向、投彈高度、斜距與誤差規格值";return}
+  const s=Math.min(1,alt/rng), E=spec*rng/1000;
+  const Lg=th=>E/Math.hypot(s*Math.cos(th),Math.sin(th));
+  $('b_fwd').textContent=(E/s).toFixed(1);
+  $('b_lat').textContent=E.toFixed(1);
+  /* 瞄準點（航向座標，呎） */
+  const ar=aang===null?0:aang*D, kk=Math.hypot(s*Math.cos(ar),Math.sin(ar));
+  const La=(aang!==null&&kk>0)?am*rng/1000/kk:0;
+  const aimF={a:La*Math.cos(ar),c:La*Math.sin(ar)};
+  const h=hdg*D, toNE=v=>({n:v.a*Math.cos(h)-v.c*Math.sin(h), e:v.a*Math.sin(h)+v.c*Math.cos(h)});
+  const at=th=>{const L=Lg(th);return {a:aimF.a+L*Math.cos(th),c:aimF.c+L*Math.sin(th)}};
+  const pts=[];for(let i=0;i<72;i++)pts.push(toNE(at(i*5*D)));
+  const hours=[];for(let k=0;k<12;k++)hours.push({n:k===0?12:k,p:toNE(at(k*30*D))});
+  let sel=null;
+  if(ang!==null){
+    const rel=(((ang-hdg)%360)+360)%360, th=rel*D, L=Lg(th), q=at(th);
+    sel={p:toNE(q),len:L};
+    $('b_out').textContent=L.toFixed(1);
+    $('b_rel').textContent=rel.toFixed(1)+"°";
+    $('b_dist').textContent=Math.hypot(q.a,q.c).toFixed(1);
+  }else{["b_out","b_rel","b_dist"].forEach(i=>$(i).textContent="–")}
+  plot2({pts,hours,sel,aim:toNE(aimF)});
+  $('ptxt2').innerHTML=`規格範圍：沿航向 ±<b>${(E/s).toFixed(0)}</b> 呎、橫向 ±<b>${E.toFixed(0)}</b> 呎　<span style="color:var(--ac)">數字＝航向點鐘</span>`+(sel?`　<span style="color:var(--rd)">紅線＝報靶方向</span>`:"");
+}
+const ORDER2=["hdg2","alt2","rng2","ah2","am2","hc2","spec"];
+ORDER2.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
+  if(e.key!=="Enter")return;e.preventDefault();
+  const nx=ORDER2[i+1];
+  if(nx){$(nx).focus();$(nx).select&&$(nx).select()}else $(id).blur();
+}));
+document.querySelectorAll('#v2 input,#v2 select').forEach(e=>e.addEventListener('input',calc2));
+$('clr2').onclick=()=>{document.querySelectorAll('#v2 input').forEach(i=>i.value="");calc2();$('hdg2').focus()};
+calc2();
+
+/* 分頁切換 */
+function show(n){
+  $('v1').hidden=n!==1;$('v2').hidden=n!==2;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',+b.dataset.t===n));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(+b.dataset.t)));
+show(1);
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
 </body>
