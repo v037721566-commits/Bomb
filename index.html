@@ -130,6 +130,7 @@ header button{padding:4px 12px;font-size:15px;margin-left:8px}
 
 <div class="foot">
   <details><summary>算法說明</summary>
+  此處是用「視線投影法」算出橫向地面誤差、縱向地面誤差及徑向密位誤差。<br>
   <b>點鐘輸入</b>：1030＝10點30分，角度＝時×30°＋分×0.5°（順時針）。<br>
   <b>報靶點鐘</b>以<b>磁北</b>為12點；<b>瞄準點點鐘</b>以<b>航向</b>為12點。<br>
   <b>彈著誤差以航向為12點計算</b>：報靶相對角＝報靶方位−航向；橫向＝報靶距離×sin(相對角)，縱向＝報靶距離×cos(相對角)。<br>
@@ -141,7 +142,7 @@ header button{padding:4px 12px;font-size:15px;margin-left:8px}
   </div>
 
 <script>
-const VERSION="v1.16";
+const VERSION="v1.17";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 const NM=6076.12, RINGS=[75,150,300], D=Math.PI/180;
