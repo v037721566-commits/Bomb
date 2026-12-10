@@ -84,7 +84,7 @@ header button{padding:4px 12px;font-size:15px;margin-left:8px}
 <div class="card g">
   <div class="g3">
     <div><label>航向（度）</label><input id="hdg" type="number" inputmode="decimal" enterkeyhint="next"></div>
-    <div><label>俯角（度）</label><input id="dive" type="number" inputmode="decimal" enterkeyhint="next"></div>
+    <div><label>投彈高度（呎）</label><input id="alt" type="number" inputmode="decimal" enterkeyhint="next"></div>
     <div><label>斜距（選填）</label>
       <div style="display:flex;gap:4px"><input id="rng" type="number" inputmode="decimal" enterkeyhint="next" style="flex:2;min-width:0">
       <select id="ru" style="flex:1.2;min-width:0;padding:6px 0;font-size:17px"><option value="ft">呎</option><option value="nm">浬</option></select></div></div>
@@ -120,8 +120,8 @@ header button{padding:4px 12px;font-size:15px;margin-left:8px}
 </div>
 
 <div class="card g">
-  <div class="r m"><span>遠(+)／近(−) 密位</span><b id="o_mA">–</b></div>
-  <div class="r m"><span>右(+)／左(−) 密位</span><b id="o_mC">–</b></div>
+  <div class="r m"><span>橫向地面誤差（密位）</span><b id="o_mC">–</b></div>
+  <div class="r m"><span>縱向地面誤差（密位）</span><b id="o_mA">–</b></div>
   <div class="r"><span>遠(+)／近(−) 呎</span><b id="o_along">–</b></div>
   <div class="r"><span>右(+)／左(−) 呎</span><b id="o_cross">–</b></div>
   <div class="r"><span>彈著方位（相對磁北）</span><b id="o_ang">–</b></div>
@@ -131,13 +131,13 @@ header button{padding:4px 12px;font-size:15px;margin-left:8px}
 <div class="foot">
   <details><summary>算法說明</summary>
   點鐘以磁北為12點，輸入如1030＝10點30分；方位＝時×30°＋分×0.5°。相對航向角＝方位−航向。遠近＝距離×cos(相對角)，左右＝距離×sin(相對角)。
-  密位＝誤差÷斜距×1000；遠近另乘 sin(俯角)。1浬＝6076.12呎。系統＋人為＝√(遠近密位²＋左右密位²)。
+  橫向地面誤差＝|距離×sin(相對角)|÷斜距×1000；縱向地面誤差＝|距離×cos(相對角)×(投彈高度÷斜距)|÷斜距×1000；系統＋人為（徑向密位誤差）＝√(橫向²＋縱向²)。相對角＝彈著方位−航向。1浬＝6076.12呎。
   系統（排除人為瞄準偏差）：瞄準點以「偏離目標的米位」（×斜距÷1000＝呎）與「點鐘（磁北12點，如1030＝10:30）」輸入，方向與示意圖一致；彈著位置減去瞄準點位置後，再依同樣方式換算密位並開根號；未填視為0，瞄準點需斜距才能換算。
   三環靶半徑：75、150、300呎；圖以磁北朝上、東在右。未填斜距則不顯示密位。</details>
   </div>
 
 <script>
-const VERSION="v1.14";
+const VERSION="v1.15";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 const NM=6076.12, RINGS=[75,150,300], D=Math.PI/180;
@@ -172,7 +172,7 @@ function plot(imp,aim,center){
 }
 
 function calc(){
-  const hdg=parseFloat($('hdg').value), dive=parseFloat($('dive').value),
+  const hdg=parseFloat($('hdg').value), alt=parseFloat($('alt').value),
         d=parseFloat($('dist').value), rngIn=parseFloat($('rng').value),
         am=parseFloat($('am').value)||0, aang=parseClk($('ah').value),
         ang=parseClk($('hc').value);
@@ -187,24 +187,25 @@ function calc(){
   $('o_along').textContent=f(imp.a);
   $('o_cross').textContent=f(imp.c);
   $('o_brg').textContent=rel.toFixed(1)+"°";
-  const s=isNaN(dive)?1:Math.sin(dive*D);
+  const s=(rng>0&&alt>0)?Math.min(1,alt/rng):1;
+  const ok=rng>0&&alt>0;
   const ar=aang===null?0:(((aang-hdg)%360)+360)%360*D;
   const L=(rng>0&&aang!==null)?am*rng/1000:0;
   const aimF={a:L*Math.cos(ar), c:L*Math.sin(ar)};
-  document.querySelectorAll('.tot u').forEach(u=>u.style.display=rng>0?'':'none');
-  if(rng>0){
+  document.querySelectorAll('.tot u').forEach(u=>u.style.display=ok?'':'none');
+  if(ok){
     const mA=imp.a*s/rng*1000, mC=imp.c/rng*1000;
-    $('o_mA').textContent=f(mA); $('o_mC').textContent=f(mC);
+    $('o_mA').textContent=Math.abs(mA).toFixed(2); $('o_mC').textContent=Math.abs(mC).toFixed(2);
     $('o_tot').textContent=Math.hypot(mA,mC).toFixed(2);
     const sA=(imp.a-aimF.a)*s/rng*1000, sC=(imp.c-aimF.c)/rng*1000;
     $('o_tot2').textContent=Math.hypot(sA,sC).toFixed(2);
-  }else{["o_mA","o_mC","o_tot","o_tot2"].forEach(i=>$(i).textContent="需斜距")}
+  }else{["o_mA","o_mC","o_tot","o_tot2"].forEach(i=>$(i).textContent=rng>0?"需高度":"需斜距、高度")}
   /* 航向座標 → 磁北座標 */
   const h=hdg*D, toNE=v=>({n:v.a*Math.cos(h)-v.c*Math.sin(h), e:v.a*Math.sin(h)+v.c*Math.cos(h)});
   plot({n:d*Math.cos(ang*D), e:d*Math.sin(ang*D)}, toNE(aimF), $('ctr').value);
 }
 
-const ORDER=["hdg","dive","rng","hc","dist","ah","am"];
+const ORDER=["hdg","alt","rng","hc","dist","ah","am"];
 ORDER.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   if(e.key!=="Enter")return;
   e.preventDefault();
