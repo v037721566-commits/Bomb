@@ -255,6 +255,11 @@ input.bad{border-color:var(--rd);color:var(--rd)}
   .seg{height:34px}
   .seg button{font-size:19px}
 }
+/* v1.34 規則提醒、報靶框露出一截 */
+.box.b1{flex:0 0 86%}
+.errmsg{margin-top:6px;font-size:14px;line-height:1.4;color:var(--rd)}
+.errmsg[hidden]{display:none}
+@media (orientation:landscape){.errmsg{font-size:11px;margin-top:3px}}
 </style>
 </head>
 <body>
@@ -283,6 +288,7 @@ input.bad{border-color:var(--rd);color:var(--rd)}
       <div><label>偏差 密位</label><input id="am" type="number" inputmode="decimal" enterkeyhint="done"></div>
     </div>
   </div>
+  <div class="errmsg" id="e1" hidden></div>
 </div>
 </div>
 
@@ -352,6 +358,7 @@ input.bad{border-color:var(--rd);color:var(--rd)}
       <div><label>偏差 密位</label><input id="am2" type="number" inputmode="decimal" enterkeyhint="done"></div>
     </div>
   </div>
+  <div class="errmsg" id="e2" hidden></div>
 </div>
 </div>
 
@@ -392,7 +399,7 @@ input.bad{border-color:var(--rd);color:var(--rd)}
 </div>
 
 <script>
-const VERSION="v1.33";
+const VERSION="v1.34";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -483,7 +490,7 @@ ORDER.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   if(nx){$(nx).focus();$(nx).select&&$(nx).select()}else $(id).blur();
 }));
 document.querySelectorAll('#v1 input,#v1 select').forEach(e=>e.addEventListener('input',calc));
-$('clr').onclick=()=>{document.querySelectorAll('#v1 input').forEach(i=>i.value="");document.querySelectorAll('#v1 .strip').forEach(g=>g.scrollLeft=0);calc();$('hdg').focus()};
+$('clr').onclick=()=>{document.querySelectorAll('#v1 input').forEach(i=>i.value="");document.querySelectorAll('#v1 .strip').forEach(g=>g.scrollLeft=0);calc();hints('v1','e1');$('hdg').focus()};
 calc();
 
 /* ================= 規格換算頁 ================= */
@@ -568,8 +575,23 @@ ORDER2.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   if(nx){$(nx).focus();$(nx).select&&$(nx).select()}else $(id).blur();
 }));
 document.querySelectorAll('#v2 input,#v2 select').forEach(e=>e.addEventListener('input',calc2));
-$('clr2').onclick=()=>{document.querySelectorAll('#v2 input').forEach(i=>i.value="");document.querySelectorAll('#v2 .strip').forEach(g=>g.scrollLeft=0);calc2();$('hdg2').focus()};
+$('clr2').onclick=()=>{document.querySelectorAll('#v2 input').forEach(i=>i.value="");document.querySelectorAll('#v2 .strip').forEach(g=>g.scrollLeft=0);calc2();hints('v2','e2');$('hdg2').focus()};
 calc2();
+
+
+/* 不符規則時提醒規則 */
+const RULES={
+  hdg:["航向","須為 0～360（可輸入 1 位或 3 位數，如 1、001，可含小數）"],
+  hc:["報靶點鐘","1 位數＝1～9；2 位數＝01～12；4 位數＝前2碼點鐘(01～12)＋後2碼分鐘(00～59)；不可輸入 3 位數"],
+  ah:["瞄準點點鐘","1 位數＝1～9；2 位數＝01～12；4 位數＝前2碼點鐘(01～12)＋後2碼分鐘(00～59)；不可輸入 3 位數"]};
+function hints(view,eid){
+  const bad=[...document.querySelectorAll('#'+view+' input.bad')];
+  const box=$(eid);
+  box.innerHTML=bad.map(e=>{const r=RULES[e.id.replace(/2$/,'')];return r?`<div><b>${r[0]}</b>：${r[1]}</div>`:""}).join("");
+  box.hidden=bad.length===0;
+}
+document.querySelectorAll('#v1 input').forEach(e=>e.addEventListener('input',()=>hints('v1','e1')));
+document.querySelectorAll('#v2 input').forEach(e=>e.addEventListener('input',()=>hints('v2','e2')));
 
 /* 滑動頁面指示點 */
 document.querySelectorAll('.pager').forEach(g=>g.addEventListener('scroll',()=>{
