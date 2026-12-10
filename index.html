@@ -90,11 +90,11 @@ header button{padding:4px 12px;font-size:15px;margin-left:8px}
       <select id="ru" style="flex:1.2;min-width:0;padding:6px 0;font-size:17px"><option value="ft">呎</option><option value="nm">浬</option></select></div></div>
   </div>
   <div class="g2">
-    <div><label>彈著 點鐘（如1030）</label><input id="hc" type="text" inputmode="numeric" enterkeyhint="next"></div>
-    <div><label>彈著距離（呎）</label><input id="dist" type="number" inputmode="decimal" enterkeyhint="next"></div>
+    <div><label>報靶 點鐘（磁北12點）</label><input id="hc" type="text" inputmode="numeric" enterkeyhint="next"></div>
+    <div><label>報靶距離（呎）</label><input id="dist" type="number" inputmode="decimal" enterkeyhint="next"></div>
   </div>
   <div class="g2">
-    <div><label>瞄準點 點鐘（如1030）</label><input id="ah" type="text" inputmode="numeric" enterkeyhint="next"></div>
+    <div><label>瞄準點 點鐘（航向12點）</label><input id="ah" type="text" inputmode="numeric" enterkeyhint="next"></div>
     <div><label>瞄準點偏離 米位</label><input id="am" type="number" inputmode="decimal" enterkeyhint="done"></div>
   </div>
 </div>
@@ -124,20 +124,24 @@ header button{padding:4px 12px;font-size:15px;margin-left:8px}
   <div class="r m"><span>縱向地面誤差（密位）</span><b id="o_mA">–</b></div>
   <div class="r"><span>遠(+)／近(−) 呎</span><b id="o_along">–</b></div>
   <div class="r"><span>右(+)／左(−) 呎</span><b id="o_cross">–</b></div>
-  <div class="r"><span>彈著方位（相對磁北）</span><b id="o_ang">–</b></div>
+  <div class="r"><span>報靶方位（相對磁北）</span><b id="o_ang">–</b></div>
   <div class="r"><span>相對航向角度</span><b id="o_brg">–</b></div>
 </div>
 
 <div class="foot">
   <details><summary>算法說明</summary>
-  點鐘以磁北為12點，輸入如1030＝10點30分；方位＝時×30°＋分×0.5°。相對航向角＝方位−航向。遠近＝距離×cos(相對角)，左右＝距離×sin(相對角)。
-  橫向地面誤差＝|距離×sin(相對角)|÷斜距×1000；縱向地面誤差＝|距離×cos(相對角)×(投彈高度÷斜距)|÷斜距×1000；系統＋人為（徑向密位誤差）＝√(橫向²＋縱向²)。相對角＝彈著方位−航向。1浬＝6076.12呎。
-  系統（排除人為瞄準偏差）：瞄準點以「偏離目標的米位」（×斜距÷1000＝呎）與「點鐘（磁北12點，如1030＝10:30）」輸入，方向與示意圖一致；彈著位置減去瞄準點位置後，再依同樣方式換算密位並開根號；未填視為0，瞄準點需斜距才能換算。
-  三環靶半徑：75、150、300呎；圖以磁北朝上、東在右。未填斜距則不顯示密位。</details>
+  <b>點鐘輸入</b>：1030＝10點30分，角度＝時×30°＋分×0.5°（順時針）。<br>
+  <b>報靶點鐘</b>以<b>磁北</b>為12點；<b>瞄準點點鐘</b>以<b>航向</b>為12點。<br>
+  <b>彈著誤差以航向為12點計算</b>：報靶相對角＝報靶方位−航向；橫向＝報靶距離×sin(相對角)，縱向＝報靶距離×cos(相對角)。<br>
+  橫向地面誤差＝|橫向|÷斜距×1000；縱向地面誤差＝|縱向×(投彈高度÷斜距)|÷斜距×1000（單位：密位）。<br>
+  系統＋人為（徑向密位誤差）＝√(橫向地面誤差²＋縱向地面誤差²)。<br>
+  系統（排除人為瞄準偏差）：瞄準點偏離＝米位×斜距÷1000（呎），方向為瞄準點點鐘（航向12點）；報靶位置減去瞄準點位置後，同樣換算並開根號。未填視為0，需有斜距。<br>
+  <b>三環靶</b>以磁北為12點（磁北朝上、東在右）：報靶點依報靶點鐘畫出，瞄準點由航向轉成磁北方位後畫出。半徑75、150、300呎。<br>
+  1浬＝6076.12呎。未填斜距或投彈高度則不顯示密位。</details>
   </div>
 
 <script>
-const VERSION="v1.15";
+const VERSION="v1.16";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 const NM=6076.12, RINGS=[75,150,300], D=Math.PI/180;
@@ -168,7 +172,7 @@ function plot(imp,aim,center){
   $('plot').innerHTML=s;
   const ring=rI<=75?"第一圈內":rI<=150?"第二圈內":rI<=300?"第三圈內":"三環外";
   $('ptxt').innerHTML=`距${center==="a"?"瞄準點":"目標"} <b>${rI.toFixed(1)}</b> 呎，${ring}`+
-    (center==="t"&&rA>0.01?`　<span style="color:var(--ac)">✚瞄準點（距靶心 ${rA.toFixed(1)} 呎）</span>`:"")+`　<span style="color:var(--rd)">●彈著</span>`;
+    (center==="t"&&rA>0.01?`　<span style="color:var(--ac)">✚瞄準點（距靶心 ${rA.toFixed(1)} 呎）</span>`:"")+`　<span style="color:var(--rd)">●報靶</span>`;
 }
 
 function calc(){
@@ -181,7 +185,7 @@ function calc(){
   const ids=["o_tot","o_tot2","o_along","o_cross","o_brg","o_mA","o_mC"];
   if(isNaN(d)||isNaN(hdg)||ang===null){
     ids.forEach(i=>$(i).textContent="–");document.querySelectorAll('.tot u').forEach(u=>u.style.display='');plot(null,null,$('ctr').value);
-    $('ptxt').textContent="請輸入航向、彈著點鐘與距離";return}
+    $('ptxt').textContent="請輸入航向、報靶點鐘與距離";return}
   const rel=(((ang-hdg)%360)+360)%360, r=rel*D;
   const imp={a:d*Math.cos(r), c:d*Math.sin(r)};
   $('o_along').textContent=f(imp.a);
@@ -189,7 +193,7 @@ function calc(){
   $('o_brg').textContent=rel.toFixed(1)+"°";
   const s=(rng>0&&alt>0)?Math.min(1,alt/rng):1;
   const ok=rng>0&&alt>0;
-  const ar=aang===null?0:(((aang-hdg)%360)+360)%360*D;
+  const ar=aang===null?0:aang*D;   /* 瞄準點點鐘以航向為12點 */
   const L=(rng>0&&aang!==null)?am*rng/1000:0;
   const aimF={a:L*Math.cos(ar), c:L*Math.sin(ar)};
   document.querySelectorAll('.tot u').forEach(u=>u.style.display=ok?'':'none');
