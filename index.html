@@ -2,219 +2,236 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<title>斜距計算</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="斜距">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="密位換算">
+<meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>彈著誤差密位換算</title>
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--tx:#111;--sub:#6b6b70;--ac:#0a84ff;--ln:#d8d8de;--rd:#ff3b30}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#f2f2f7;--sub:#9a9aa0;--ln:#38383a}}
+:root{--bg:#0b1220;--card:#151f33;--line:#26344f;--tx:#e8eef9;--sub:#8fa1c0;--ac:#4cc3ff;--ok:#5be08a;--warn:#ffd25a;--bad:#ff7b7b;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang TC",sans-serif;
-padding:0 calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 10px);
-display:flex;flex-direction:column;gap:8px}
-header{display:flex;justify-content:space-between;align-items:baseline}
-h1{font-size:18px;margin:0}
-.ver{font-size:12px;color:var(--sub)}
-.card{background:var(--card);border-radius:12px;padding:10px}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
-.g3{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:8px}
-.g2{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.g3 label,.g2 label{white-space:nowrap}
-label{display:block;font-size:13px;color:var(--sub);margin-bottom:2px}
-input,select{width:100%;font-size:20px;padding:6px 6px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
-.r{background:var(--bg);border-radius:8px;padding:4px 8px}
-.r span{display:block;font-size:11px;color:var(--sub)}
-.r b{font-size:16px}
-.r.m b{font-size:18px;color:var(--ac)}
-.tot{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tot span{font-size:20px;font-weight:600;line-height:1.2}
-.tot b{color:var(--ac);font-variant-numeric:tabular-nums;white-space:nowrap}
-.tot b i{font-style:normal}
-.tot b u{text-decoration:none;font-size:16px;color:var(--sub);margin-left:4px;font-weight:400}
-.ttl{font-size:15px;color:var(--sub);margin-bottom:2px}
-.tot+.tot{border-top:1px solid var(--ln);margin-top:4px;padding-top:4px}
-.foot{display:flex;gap:8px;align-items:flex-start}
-button{padding:8px 14px;font-size:16px;border:0;border-radius:8px;background:var(--ln);color:var(--tx)}
-details{flex:1;font-size:18px;color:var(--sub);line-height:1.5}
-summary{font-size:20px}
-.plotbar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.plotbar label{margin:0;white-space:nowrap;font-size:15px}
-#ptxt{font-size:14px;text-align:center;margin-top:4px}
-svg{display:block;margin:0 auto}
-.screen,.left,.right{display:contents}
-.fixed{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 6px) 0 6px;display:flex;flex-direction:column;gap:6px}
-.plotcard{min-width:0}
-.plotwrap{position:static}
-.plotwrap svg{width:100%;max-width:360px;height:auto;margin:0 auto}
-header{align-items:center}
-header button{padding:4px 12px;font-size:15px;margin-left:8px}
-.tot b{font-size:38px}
-@media (orientation:landscape){
-  .screen{display:flex;flex-direction:row;gap:10px;align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 6px)}
-  .left{display:flex;flex-direction:column;width:52%;gap:4px;position:sticky;top:6px}
-  .fixed{position:static;padding:0;gap:4px}
-  .right{display:block;flex:1;min-width:0}
-  .plotwrap svg{width:min(100%,calc(100dvh - 90px));max-width:none}
-  h1{font-size:15px}
-  .card{padding:6px 8px}
-  .g,.g3,.g2{gap:3px 6px}
-  label{font-size:11px;margin-bottom:1px}
-  input,select{font-size:16px;padding:3px 6px}
-  .ttl{font-size:12px;margin:0}
-  .tot span{font-size:15px}
-  .tot b{font-size:28px}
-  .tot b u{font-size:12px}
-  .tot+.tot{margin-top:2px;padding-top:2px}
-  #ptxt{font-size:12px;margin-top:2px}
-  .plotbar{margin-bottom:2px}
-  .plotbar select{font-size:15px;padding:2px 6px}
-}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang TC",sans-serif}
+body{padding:0 12px calc(var(--bot) + 12px)}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -12px;padding:calc(var(--top) + 12px) 12px 10px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;height:46px}
+.tabs button{border:0;border-radius:9px;background:transparent;color:var(--sub);font-size:17px;font-weight:600}
+.tabs button.on{background:#22324f;color:var(--tx)}
+.view{display:none}.view.on{display:block}
+h2{font-size:17px;margin:0 0 12px;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:15px;color:var(--sub);margin-bottom:6px}
+input{width:100%;font-size:21px;padding:10px 8px;border-radius:10px;border:1px solid var(--line);background:#0e1626;color:var(--tx);-webkit-appearance:none;min-width:0}
+input:focus{outline:2px solid var(--ac)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
+.crow{display:grid;grid-template-columns:62px 1fr 14px 1.3fr 14px;gap:6px;align-items:center;margin-bottom:10px}
+.crow .nm{font-size:16px;color:var(--sub)}
+.u{color:var(--sub);font-size:16px}
+.err{color:var(--bad);font-size:16px;min-height:22px;margin:0 2px 8px}
+.btn{width:100%;padding:14px;font-size:18px;border:0;border-radius:12px;background:#22324f;color:var(--tx);margin-bottom:10px}
+.btn.pri{background:var(--ac);color:#04121f;font-weight:700}
+.note{font-size:16px;color:var(--sub);line-height:1.7;margin:14px 2px 0}
+.note b{color:var(--tx)}
+
+/* 比對頁、彈著頁：占滿一頁 */
+#v2,#v3{height:calc(100dvh - var(--top) - var(--bot) - 80px)}
+#v2.on,#v3.on{display:flex;flex-direction:column;gap:8px}
+.hd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px;color:var(--sub);font-weight:600;padding:2px 0}
+.blk{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px 8px;display:flex;flex-direction:column}
+.blk .t{font-size:18px;color:var(--ac);font-weight:700;padding:0 6px}
+.cells{flex:1;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;text-align:center}
+.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-width:0}
+.cell .n{font-size:clamp(26px,8.2vw,36px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell .un{font-size:16px;color:var(--sub);margin-top:2px}
+.cell .pc{font-size:15px;color:var(--sub);margin-top:2px}
+.cell.d .n{color:var(--warn)}
+.cell.na .n{color:#4a5a78}
+.st{flex:.7;background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px;color:var(--sub)}
+.badge{padding:6px 24px;border-radius:99px;font-size:30px;font-weight:800;background:#22324f;color:var(--sub)}
+.badge.ok{background:rgba(91,224,138,.18);color:var(--ok)}
+.badge.warn{background:rgba(255,210,90,.18);color:var(--warn)}
+.badge.bad{background:rgba(255,123,123,.18);color:var(--bad)}
 </style>
 </head>
 <body>
-<div class="screen">
-<div class="left">
-<div class="fixed">
-<header><h1>彈著誤差密位換算</h1><span><span class="ver" id="ver"></span><button id="clr">清除</button></span></header>
+<div class="bar"><div class="tabs">
+  <button id="t1" class="on">輸入</button>
+  <button id="t2">比對</button>
+  <button id="t3">彈著</button>
+</div></div>
 
-<div class="card g">
-  <div class="g3">
-    <div><label>航向（度）</label><input id="hdg" type="number" inputmode="decimal" enterkeyhint="next"></div>
-    <div><label>俯角（度）</label><input id="dive" type="number" inputmode="decimal" enterkeyhint="next"></div>
-    <div><label>斜距（選填）</label>
-      <div style="display:flex;gap:4px"><input id="rng" type="number" inputmode="decimal" enterkeyhint="next" style="flex:2;min-width:0">
-      <select id="ru" style="flex:1.2;min-width:0;padding:6px 0;font-size:17px"><option value="ft">呎</option><option value="nm">浬</option></select></div></div>
+<div id="v1" class="view on">
+  <div class="card">
+    <h2>鎖定資料</h2>
+    <div class="two">
+      <div><label>本機高度 MSL（呎）</label><input id="ma" type="number" inputmode="decimal" placeholder="本機"></div>
+      <div><label>目標高度 MSL（呎）</label><input id="mb" type="number" inputmode="decimal" placeholder="目標"></div>
+      <div><label>鎖定俯角（度）</label><input id="ang" type="number" inputmode="decimal" placeholder="俯角"></div>
+    </div>
   </div>
-  <div class="g2">
-    <div><label>彈著 點鐘（如1030）</label><input id="hc" type="text" inputmode="numeric" enterkeyhint="next"></div>
-    <div><label>彈著距離（呎）</label><input id="dist" type="number" inputmode="decimal" enterkeyhint="next"></div>
+
+  <div class="card">
+    <h2>飛機及目標座標</h2>
+    <div class="crow"><span class="nm">飛機 N</span><input id="and" type="number" inputmode="numeric" placeholder="度"><span class="u">°</span><input id="anm" type="number" inputmode="decimal" step="0.01" placeholder="分 00.00"><span class="u">′</span></div>
+    <div class="crow"><span class="nm">飛機 E</span><input id="aed" type="number" inputmode="numeric" placeholder="度"><span class="u">°</span><input id="aem" type="number" inputmode="decimal" step="0.01" placeholder="分 00.00"><span class="u">′</span></div>
+    <div class="crow"><span class="nm">目標 N</span><input id="tnd" type="number" inputmode="numeric" placeholder="度"><span class="u">°</span><input id="tnm" type="number" inputmode="decimal" step="0.01" placeholder="分 00.00"><span class="u">′</span></div>
+    <div class="crow"><span class="nm">目標 E</span><input id="ted" type="number" inputmode="numeric" placeholder="度"><span class="u">°</span><input id="tem" type="number" inputmode="decimal" step="0.01" placeholder="分 00.00"><span class="u">′</span></div>
   </div>
-  <div class="g2">
-    <div><label>瞄準點 點鐘（如1030）</label><input id="ah" type="text" inputmode="numeric" enterkeyhint="next"></div>
-    <div><label>瞄準點偏離 米位</label><input id="am" type="number" inputmode="decimal" enterkeyhint="done"></div>
+
+  <div class="card">
+    <h2>彈著資料</h2>
+    <div class="two">
+      <div><label>彈著鐘點方位（1～12）</label><input id="clk" type="number" inputmode="decimal" placeholder="鐘點"></div>
+      <div><label>彈著距離（呎）</label><input id="hit" type="number" inputmode="decimal" placeholder="距離"></div>
+    </div>
+  </div>
+
+  <div class="err" id="err"></div>
+  <button class="btn pri" id="go">查看比對 ▸</button>
+  <button class="btn pri" id="go2">查看彈著 ▸</button>
+  <button class="btn" id="clr">清除</button>
+
+  <div class="note">
+    <b>代號</b><br>A2 本機高度 MSL、B2 目標高度 MSL、C2 斜距、D2 彈著鐘點、E2 彈著距離。高度差 = A2 − B2。<br><br>
+    <b>鎖定角度計算</b><br>斜距 = 高度差 ÷ sin(俯角)<br>水平距離 = 高度差 ÷ tan(俯角)<br><br>
+    <b>雙方座標計算</b><br>水平距離 = 球面大圓距離（地球半徑 3440.065 浬）<br>俯角 = atan(高度差 ÷ 水平距離)<br>斜距 = √(水平距離² + 高度差²)<br><br>
+    <b>彈著密位（C2 分別用兩種斜距）</b><br>θ = D2 × 30°<br>右(+)／左(−) = E2 × sinθ ÷ C2 × 1000<br>遠(+)／近(−) = E2 × cosθ × (高度差 ÷ C2) ÷ C2 × 1000<br>系統+人為 = √(右左² + 遠近²)，單位密位。<br><br>
+    <b>判定</b><br>俯角差 ≤1° 吻合，≤3° 偏差，&gt;3° 不符（程式內 TOL_OK / TOL_WARN 可調）。<br><br>
+    ≥1 浬以浬表示，&lt;1 浬以呎表示。1 浬 = 6076.12 呎。未含大氣折射與地球曲率對俯角的修正。<br><br>版本 v9
   </div>
 </div>
 
+<div id="v2" class="view">
+  <div class="hd"><div>依鎖定角度</div><div>依雙方座標</div><div>差值（鎖定−座標）</div></div>
+  <div class="blk"><div class="t">斜距</div><div class="cells"><div class="cell" id="ls"></div><div class="cell" id="cs"></div><div class="cell d" id="ds"></div></div></div>
+  <div class="blk"><div class="t">俯角</div><div class="cells"><div class="cell" id="la"></div><div class="cell" id="ca"></div><div class="cell d" id="da"></div></div></div>
+  <div class="blk"><div class="t">水平距離</div><div class="cells"><div class="cell" id="lg"></div><div class="cell" id="cg"></div><div class="cell d" id="dg"></div></div></div>
+  <div class="st"><span>結果</span><span class="badge" id="st">--</span></div>
 </div>
 
-<div class="card">
-  <div class="ttl">相對航向之彈著誤差（單位：密位 mil）</div>
-  <div class="tot"><span>系統＋人為</span><b><i id="o_tot">–</i><u>密位</u></b></div>
-  <div class="tot"><span>系統</span><b><i id="o_tot2">–</i><u>密位</u></b></div>
+<div id="v3" class="view">
+  <div class="hd"><div>依鎖定斜距</div><div>依座標斜距</div><div>差值（鎖定−座標）</div></div>
+  <div class="blk"><div class="t">C2 斜距</div><div class="cells"><div class="cell" id="s1"></div><div class="cell" id="s2"></div><div class="cell d" id="s3"></div></div></div>
+  <div class="blk"><div class="t">系統+人為（密位）</div><div class="cells"><div class="cell" id="y1"></div><div class="cell" id="y2"></div><div class="cell d" id="y3"></div></div></div>
+  <div class="blk"><div class="t">遠(+)／近(−)（密位）</div><div class="cells"><div class="cell" id="f1"></div><div class="cell" id="f2"></div><div class="cell d" id="f3"></div></div></div>
+  <div class="blk"><div class="t">右(+)／左(−)（密位）</div><div class="cells"><div class="cell" id="r1"></div><div class="cell" id="r2"></div><div class="cell d" id="r3"></div></div></div>
 </div>
-
-</div>
-<div class="right">
-<div class="card plotcard">
-  <div class="plotbar"><label>三環靶靶心</label>
-    <select id="ctr"><option value="t">目標</option><option value="a">瞄準點</option></select></div>
-  <div class="plotwrap"><svg id="plot" viewBox="6 6 288 288"></svg></div>
-  <div id="ptxt">–</div>
-</div>
-
-</div>
-</div>
-
-<div class="card g">
-  <div class="r m"><span>遠(+)／近(−) 密位</span><b id="o_mA">–</b></div>
-  <div class="r m"><span>右(+)／左(−) 密位</span><b id="o_mC">–</b></div>
-  <div class="r"><span>遠(+)／近(−) 呎</span><b id="o_along">–</b></div>
-  <div class="r"><span>右(+)／左(−) 呎</span><b id="o_cross">–</b></div>
-  <div class="r"><span>彈著方位（相對磁北）</span><b id="o_ang">–</b></div>
-  <div class="r"><span>相對航向角度</span><b id="o_brg">–</b></div>
-</div>
-
-<div class="foot">
-  <details><summary>算法說明</summary>
-  點鐘以磁北為12點，輸入如1030＝10點30分；方位＝時×30°＋分×0.5°。相對航向角＝方位−航向。遠近＝距離×cos(相對角)，左右＝距離×sin(相對角)。
-  密位＝誤差÷斜距×1000；遠近另乘 sin(俯角)。1浬＝6076.12呎。系統＋人為＝√(遠近密位²＋左右密位²)。
-  系統（排除人為瞄準偏差）：瞄準點以「偏離目標的米位」（×斜距÷1000＝呎）與「點鐘（磁北12點，如1030＝10:30）」輸入，方向與示意圖一致；彈著位置減去瞄準點位置後，再依同樣方式換算密位並開根號；未填視為0，瞄準點需斜距才能換算。
-  三環靶半徑：75、150、300呎；圖以磁北朝上、東在右。未填斜距則不顯示密位。</details>
-  </div>
 
 <script>
-const VERSION="v1.14";
 const $=id=>document.getElementById(id);
-$('ver').textContent=VERSION;
-const NM=6076.12, RINGS=[75,150,300], D=Math.PI/180;
-const f=(v,d=1)=>(v>0?"+":"")+v.toFixed(d);
-const parseClk=t=>{const d=String(t).replace(/\D/g,"");if(!d)return null;
-  let h,m;if(d.length<=2){h=+d;m=0}else{m=+d.slice(-2);h=+d.slice(0,-2)}
-  if(h<1||h>12||m>59)return null;return (h%12)*30+m*0.5};
+const ids=['ma','mb','ang','tnd','tnm','ted','tem','and','anm','aed','aem','clk','hit'];
+const NM_FT=6076.11549, R_NM=3440.065;
+const TOL_OK=1, TOL_WARN=3;
+const fmt=(x,d)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dist=ft=>Math.abs(ft)>=NM_FT?[fmt(ft/NM_FT,2),'浬']:[fmt(ft,0),'呎'];
+const distx=ft=>isFinite(ft)?dist(ft):['∞',''];
+const sgn=v=>v>0?'+':v<0?'−':'';
+const rad=x=>x*Math.PI/180, deg=x=>x*180/Math.PI;
 
-/* 磁北朝上：n=向北、e=向東（呎） */
-function plot(imp,aim,center){
-  const blank=!imp; if(blank){imp={n:0,e:0};aim={n:0,e:0}}
-  const o=center==="a"?aim:{n:0,e:0};
-  const I={n:imp.n-o.n,e:imp.e-o.e}, A={n:aim.n-o.n,e:aim.e-o.e};
-  const rI=Math.hypot(I.n,I.e), rA=Math.hypot(A.n,A.e);
-  const R=Math.max(300,Math.max(rI,rA)*1.12), k=141/R;
-  let s=`<line x1="8" y1="150" x2="292" y2="150" stroke="var(--ln)"/><line x1="150" y1="8" x2="150" y2="292" stroke="var(--ln)"/>`;
-  RINGS.forEach(r=>{
-    s+=`<circle cx="150" cy="150" r="${r*k}" fill="none" stroke="var(--sub)" stroke-width="1.5"/>`;
-    s+=`<text x="${150+r*k*0.707+2}" y="${150-r*k*0.707-2}" font-size="11" fill="var(--sub)">${r}</text>`;
-  });
-  s+=`<text x="150" y="17" font-size="12" text-anchor="middle" fill="var(--tx)">▲ 磁北 12</text>`;
-  const px=p=>150+p.e*k, py=p=>150-p.n*k;
-  if(center==="t"&&rA>0.01)
-    {s+=`<path d="M${px(A)-6} ${py(A)}h12M${px(A)} ${py(A)-6}v12" stroke="var(--ac)" stroke-width="3"/>`;
-    const left=px(A)>200, ty=py(A)<30?py(A)+20:py(A)-9;
-    s+=`<text x="${px(A)+(left?-9:9)}" y="${ty}" font-size="13" font-weight="600" text-anchor="${left?'end':'start'}" fill="var(--ac)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${rA.toFixed(0)}呎</text>`;}
-  if(!blank)s+=`<circle cx="${px(I)}" cy="${py(I)}" r="6" fill="var(--rd)" stroke="#fff" stroke-width="1.5"/>`;
-  $('plot').innerHTML=s;
-  const ring=rI<=75?"第一圈內":rI<=150?"第二圈內":rI<=300?"第三圈內":"三環外";
-  $('ptxt').innerHTML=`距${center==="a"?"瞄準點":"目標"} <b>${rI.toFixed(1)}</b> 呎，${ring}`+
-    (center==="t"&&rA>0.01?`　<span style="color:var(--ac)">✚瞄準點（距靶心 ${rA.toFixed(1)} 呎）</span>`:"")+`　<span style="color:var(--rd)">●彈著</span>`;
+function put(id,n,u,pc){
+  const e=$(id);
+  if(n===null){e.classList.add('na');e.innerHTML='<span class="n">--</span>';return}
+  e.classList.remove('na');
+  e.innerHTML='<span class="n">'+n+'</span><span class="un">'+u+'</span>'+(pc?'<span class="pc">'+pc+'</span>':'');
 }
+// 密位值：signed=false 時不加正負號；tag 為 [正值說明, 負值說明]
+function putm(id,v,signed,tag){
+  if(v===null){put(id,null);return}
+  let r=Math.round(v*100)/100; if(r===0)r=0;
+  const txt=(signed?sgn(r):'')+fmt(Math.abs(r),2);
+  put(id,txt,'密位'+(tag&&r!==0?' · '+(r>0?tag[0]:tag[1]):''));
+}
+function coord(dId,mId,max,name){
+  const d=$(dId).value, m=$(mId).value;
+  if(d===''&&m==='') return null;
+  const D=+d, M=+m;
+  if(D<0||M<0) return {e:name+'不可為負'};
+  if(M>=60) return {e:name+'的分必須小於 60'};
+  if(D>max||(D===max&&M>0)) return {e:name+'度數超出範圍'};
+  return {v:D+M/60};
+}
+function hav(la1,lo1,la2,lo2){
+  const p1=rad(la1),p2=rad(la2),dp=p2-p1,dl=rad(lo2-lo1);
+  const a=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+  return 2*Math.asin(Math.min(1,Math.sqrt(a)))*R_NM*NM_FT;
+}
+// h=高度差, C=斜距, D=鐘點, E=彈著距離
+function mils(h,C,D,E){
+  const th=rad(D*30);
+  const z=v=>Math.abs(v)<1e-9?0:v;
+  const rl=z(E*Math.sin(th)), fn=z(E*Math.cos(th)*(h/C));
+  return {sys:Math.hypot(rl,fn)/C*1000, fn:fn/C*1000, rl:rl/C*1000};
+}
+const ALL=['ls','cs','ds','la','ca','da','lg','cg','dg','s1','s2','s3','y1','y2','y3','f1','f2','f3','r1','r2','r3'];
 
 function calc(){
-  const hdg=parseFloat($('hdg').value), dive=parseFloat($('dive').value),
-        d=parseFloat($('dist').value), rngIn=parseFloat($('rng').value),
-        am=parseFloat($('am').value)||0, aang=parseClk($('ah').value),
-        ang=parseClk($('hc').value);
-  const rng=$('ru').value==="nm"?rngIn*NM:rngIn;
-  $('o_ang').textContent=ang===null?"–":ang.toFixed(1)+"°";
-  const ids=["o_tot","o_tot2","o_along","o_cross","o_brg","o_mA","o_mC"];
-  if(isNaN(d)||isNaN(hdg)||ang===null){
-    ids.forEach(i=>$(i).textContent="–");document.querySelectorAll('.tot u').forEach(u=>u.style.display='');plot(null,null,$('ctr').value);
-    $('ptxt').textContent="請輸入航向、彈著點鐘與距離";return}
-  const rel=(((ang-hdg)%360)+360)%360, r=rel*D;
-  const imp={a:d*Math.cos(r), c:d*Math.sin(r)};
-  $('o_along').textContent=f(imp.a);
-  $('o_cross').textContent=f(imp.c);
-  $('o_brg').textContent=rel.toFixed(1)+"°";
-  const s=isNaN(dive)?1:Math.sin(dive*D);
-  const ar=aang===null?0:(((aang-hdg)%360)+360)%360*D;
-  const L=(rng>0&&aang!==null)?am*rng/1000:0;
-  const aimF={a:L*Math.cos(ar), c:L*Math.sin(ar)};
-  document.querySelectorAll('.tot u').forEach(u=>u.style.display=rng>0?'':'none');
-  if(rng>0){
-    const mA=imp.a*s/rng*1000, mC=imp.c/rng*1000;
-    $('o_mA').textContent=f(mA); $('o_mC').textContent=f(mC);
-    $('o_tot').textContent=Math.hypot(mA,mC).toFixed(2);
-    const sA=(imp.a-aimF.a)*s/rng*1000, sC=(imp.c-aimF.c)/rng*1000;
-    $('o_tot2').textContent=Math.hypot(sA,sC).toFixed(2);
-  }else{["o_mA","o_mC","o_tot","o_tot2"].forEach(i=>$(i).textContent="需斜距")}
-  /* 航向座標 → 磁北座標 */
-  const h=hdg*D, toNE=v=>({n:v.a*Math.cos(h)-v.c*Math.sin(h), e:v.a*Math.sin(h)+v.c*Math.cos(h)});
-  plot({n:d*Math.cos(ang*D), e:d*Math.sin(ang*D)}, toNE(aimF), $('ctr').value);
-}
+  ids.forEach(i=>{try{localStorage.setItem('sr_'+i,$(i).value)}catch(e){}});
+  const A=parseFloat($('ma').value), B=parseFloat($('mb').value);
+  const h=A-B, a=parseFloat($('ang').value);
+  const D=parseFloat($('clk').value), E=parseFloat($('hit').value);
+  const an=coord('and','anm',90,'飛機緯度'), ae=coord('aed','aem',180,'飛機經度');
+  const tn=coord('tnd','tnm',90,'目標緯度'), te=coord('ted','tem',180,'目標經度');
+  let err=[an,ae,tn,te].filter(x=>x&&x.e).map(x=>x.e)[0]||'';
+  if(!isNaN(h)&&h<=0) err=err||'本機高度需高於目標高度';
+  if(!isNaN(a)&&(a<0||a>90)) err=err||'俯角需介於 0～90°';
+  if(!isNaN(D)&&(D<0||D>12)) err=err||'彈著鐘點需介於 1～12';
+  if(!isNaN(E)&&E<0) err=err||'彈著距離不可為負';
+  $('err').textContent=err;
+  ALL.forEach(i=>put(i,null));
+  $('st').className='badge'; $('st').textContent='--';
 
-const ORDER=["hdg","dive","rng","hc","dist","ah","am"];
-ORDER.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
-  if(e.key!=="Enter")return;
-  e.preventDefault();
-  const nx=ORDER[i+1];
-  if(nx){$(nx).focus();$(nx).select&&$(nx).select()}else $(id).blur();
-}));
-document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));
-$('clr').onclick=()=>{document.querySelectorAll('input').forEach(i=>i.value="");calc();$('hdg').focus()};
+  const hOK=!isNaN(h)&&h>0, aOK=!isNaN(a)&&a>=0&&a<=90;
+  const full=[an,ae,tn,te].every(x=>x&&x.v!==undefined);
+  const hitOK=!isNaN(D)&&D>=0&&D<=12&&!isNaN(E)&&E>=0;
+  let sl,lg,cd,ca,cs;
+  if(hOK&&aOK){
+    const r=rad(a); sl=h/Math.sin(r); lg=h/Math.tan(r);
+    put('ls',...distx(sl)); put('la',fmt(a,2),'°'); put('lg',...distx(lg));
+    if(isFinite(sl)) put('s1',...dist(sl));
+  }
+  if(hOK&&full){
+    cd=hav(an.v,ae.v,tn.v,te.v); ca=deg(Math.atan2(h,cd)); cs=Math.hypot(cd,h);
+    put('cs',...dist(cs)); put('ca',fmt(ca,2),'°'); put('cg',...dist(cd));
+    put('s2',...dist(cs));
+  }
+  if(sl!==undefined&&cs!==undefined){
+    const ds=sl-cs, da=a-ca, dg=lg-cd;
+    if(isFinite(ds)){
+      const [sn,su]=dist(Math.abs(ds));
+      put('ds',sgn(ds)+sn,su,sgn(ds)+fmt(Math.abs(ds)/cs*100,1)+'%');
+      const [n3,u3]=dist(Math.abs(ds)); put('s3',sgn(ds)+n3,u3);
+    }
+    put('da',sgn(da)+fmt(Math.abs(da),2),'°');
+    if(isFinite(dg)){const [gn,gu]=dist(Math.abs(dg));put('dg',sgn(dg)+gn,gu);}
+    const ad=Math.abs(da);
+    const [c,t]=ad<=TOL_OK?['ok','吻合']:ad<=TOL_WARN?['warn','偏差']:['bad','不符'];
+    $('st').className='badge '+c; $('st').textContent=t;
+  }
+  // 彈著密位
+  if(hOK&&hitOK){
+    const L=(sl!==undefined&&isFinite(sl))?mils(h,sl,D,E):null;
+    const K=cs!==undefined?mils(h,cs,D,E):null;
+    const FN=['遠','近'], RL=['右','左'];
+    if(L){putm('y1',L.sys,false);putm('f1',L.fn,true,FN);putm('r1',L.rl,true,RL)}
+    if(K){putm('y2',K.sys,false);putm('f2',K.fn,true,FN);putm('r2',K.rl,true,RL)}
+    if(L&&K){putm('y3',L.sys-K.sys,true);putm('f3',L.fn-K.fn,true);putm('r3',L.rl-K.rl,true)}
+  }
+}
+function tab(n){
+  [1,2,3].forEach(i=>{$('v'+i).classList.toggle('on',i===n);$('t'+i).classList.toggle('on',i===n)});
+  window.scrollTo(0,0);
+  try{localStorage.setItem('sr_tab',n)}catch(e){}
+}
+$('t1').onclick=()=>tab(1); $('t2').onclick=()=>tab(2); $('t3').onclick=()=>tab(3);
+$('go').onclick=()=>tab(2); $('go2').onclick=()=>tab(3);
+ids.forEach(i=>{try{const v=localStorage.getItem('sr_'+i);if(v!==null)$(i).value=v}catch(e){} $(i).addEventListener('input',calc)});
+$('clr').onclick=()=>{ids.forEach(i=>$(i).value='');calc()};
 calc();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+try{const t=+localStorage.getItem('sr_tab');if(t>=1&&t<=3)tab(t)}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
