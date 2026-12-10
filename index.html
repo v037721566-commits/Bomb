@@ -117,6 +117,43 @@ summary{font-size:22px}
   .plotbar select{font-size:16px}
   .r b{font-size:16px}.r.m b{font-size:18px}.r span{font-size:12px}
 }
+/* v1.27 字體再加大 */
+.tabs .tab{font-size:20px;padding:7px 12px}
+.ver{font-size:15px}
+header button{font-size:19px;padding:6px 14px}
+label{font-size:17px}
+input,select{font-size:30px;padding:8px 9px}
+.fixed>.card.g .g3,.fixed>.card.g .g2{width:max(100%,520px)}
+.fixed>.card.g .g3{grid-template-columns:130px 160px 1fr}
+.fixed>.card.g .g3 select{font-size:24px}
+.ttl{font-size:19px}
+.tot span{font-size:23px}
+#v2 .tot span{font-size:18px}
+.tot b{font-size:46px}
+.tot b u{font-size:20px}
+.r span{font-size:17px}
+.r b{font-size:26px}
+.r.m b{font-size:28px}
+#ptxt,#ptxt2{font-size:18px}
+.plotbar label{font-size:19px}
+.plotbar select{font-size:24px}
+details{font-size:22px}
+summary{font-size:24px}
+@media (orientation:landscape){
+  .tabs .tab{font-size:16px;padding:3px 9px}
+  label{font-size:14px}
+  input,select{font-size:23px;padding:3px 6px}
+  .fixed>.card.g .g3,.fixed>.card.g .g2{width:max(100%,440px)}
+  .fixed>.card.g .g3{grid-template-columns:104px 124px 1fr}
+  .fixed>.card.g .g3 select{font-size:19px}
+  .ttl{font-size:14px}
+  .tot span,#v2 .tot span{font-size:18px}
+  .tot b{font-size:36px}
+  .tot b u{font-size:15px}
+  #ptxt,#ptxt2{font-size:14px}
+  .plotbar select{font-size:18px}
+  .r b{font-size:18px}.r.m b{font-size:20px}.r span{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -249,7 +286,7 @@ summary{font-size:22px}
 </div>
 
 <script>
-const VERSION="v1.26";
+const VERSION="v1.27";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 const NM=6076.12, RINGS=[75,150,300], D=Math.PI/180;
@@ -268,14 +305,14 @@ function plot(imp,aim,center){
   let s=`<line x1="8" y1="150" x2="292" y2="150" stroke="var(--ln)"/><line x1="150" y1="8" x2="150" y2="292" stroke="var(--ln)"/>`;
   RINGS.forEach(r=>{
     s+=`<circle cx="150" cy="150" r="${r*k}" fill="none" stroke="var(--sub)" stroke-width="1.5"/>`;
-    s+=`<text x="${150+r*k*0.707+2}" y="${150-r*k*0.707-2}" font-size="14" fill="var(--sub)">${r}</text>`;
+    s+=`<text x="${150+r*k*0.707+2}" y="${150-r*k*0.707-2}" font-size="17" fill="var(--sub)">${r}</text>`;
   });
-  s+=`<text x="150" y="17" font-size="14" text-anchor="middle" fill="var(--tx)">▲ 磁北 12</text>`;
+  s+=`<text x="150" y="22" font-size="17" text-anchor="middle" fill="var(--tx)">▲ 磁北 12</text>`;
   const px=p=>150+p.e*k, py=p=>150-p.n*k;
   if(center==="t"&&rA>0.01)
     {s+=`<path d="M${px(A)-6} ${py(A)}h12M${px(A)} ${py(A)-6}v12" stroke="var(--ac)" stroke-width="3"/>`;
     const left=px(A)>200, ty=py(A)<30?py(A)+20:py(A)-9;
-    s+=`<text x="${px(A)+(left?-9:9)}" y="${ty}" font-size="16" font-weight="600" text-anchor="${left?'end':'start'}" fill="var(--ac)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${rA.toFixed(0)}呎</text>`;}
+    s+=`<text x="${px(A)+(left?-9:9)}" y="${ty}" font-size="19" font-weight="600" text-anchor="${left?'end':'start'}" fill="var(--ac)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${rA.toFixed(0)}呎</text>`;}
   if(!blank)s+=`<circle cx="${px(I)}" cy="${py(I)}" r="6" fill="var(--rd)" stroke="#fff" stroke-width="1.5"/>`;
   $('plot').innerHTML=s;
   const ring=rI<=75?"第一圈內":rI<=150?"第二圈內":rI<=300?"第三圈內":"三環外";
@@ -346,21 +383,21 @@ function plot2(d){
   s+=`<line x1="8" y1="150" x2="292" y2="150" stroke="var(--ln)"/><line x1="150" y1="8" x2="150" y2="292" stroke="var(--ln)"/>`;
   RINGS.forEach(r=>{
     s+=`<circle cx="150" cy="150" r="${r*k}" fill="none" stroke="var(--sub)" stroke-width="1.5"/>`;
-    s+=`<text x="${150+r*k*0.707+2}" y="${150-r*k*0.707-2}" font-size="14" fill="var(--sub)">${r}</text>`;
+    s+=`<text x="${150+r*k*0.707+2}" y="${150-r*k*0.707-2}" font-size="17" fill="var(--sub)">${r}</text>`;
   });
-  s+=`<text x="150" y="17" font-size="14" text-anchor="middle" fill="var(--tx)">▲ 磁北 12</text>`;
+  s+=`<text x="150" y="22" font-size="17" text-anchor="middle" fill="var(--tx)">▲ 磁北 12</text>`;
   if(pts.length)s+=`<path d="M${pts.map(p=>px(p).toFixed(1)+" "+py(p).toFixed(1)).join("L")}Z" fill="var(--ac)" fill-opacity="0.10" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/>`;
   d.hours.forEach(h=>{
     const p=sh(h.p), dx=px(p)-px(A), dy=py(p)-py(A), m=Math.hypot(dx,dy)||1;
     s+=`<circle cx="${px(p)}" cy="${py(p)}" r="3" fill="var(--ac)"/>`;
-    s+=`<text x="${px(p)+dx/m*9}" y="${py(p)+dy/m*9+4}" font-size="13" text-anchor="middle" fill="var(--ac)" stroke="var(--card)" stroke-width="2.5" paint-order="stroke">${h.n}</text>`;
+    s+=`<text x="${px(p)+dx/m*9}" y="${py(p)+dy/m*9+4}" font-size="16" text-anchor="middle" fill="var(--ac)" stroke="var(--card)" stroke-width="2.5" paint-order="stroke">${h.n}</text>`;
   });
   if(d.sel){
     const q=sh(d.sel.p);
     s+=`<line x1="150" y1="150" x2="${px(q)}" y2="${py(q)}" stroke="var(--rd)" stroke-width="2"/>`;
     s+=`<circle cx="${px(q)}" cy="${py(q)}" r="5" fill="var(--rd)" stroke="#fff" stroke-width="1.5"/>`;
     const left=px(q)>220;
-    s+=`<text x="${px(q)+(left?-8:8)}" y="${py(q)-8}" font-size="15" font-weight="600" text-anchor="${left?'end':'start'}" fill="var(--rd)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${d.sel.len.toFixed(0)}呎</text>`;
+    s+=`<text x="${px(q)+(left?-8:8)}" y="${py(q)-8}" font-size="18" font-weight="600" text-anchor="${left?'end':'start'}" fill="var(--rd)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${d.sel.len.toFixed(0)}呎</text>`;
   }
   const rA=Math.hypot(A.n,A.e);
   if(center==="t"&&rA>0.01){
