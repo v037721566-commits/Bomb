@@ -70,21 +70,14 @@ input:focus{outline:2px solid var(--ac)}
       <div><label>本機高度 MSL（呎）</label><input id="ma" type="number" inputmode="decimal" placeholder="本機"></div>
       <div><label>目標高度 MSL（呎）</label><input id="mb" type="number" inputmode="decimal" placeholder="目標"></div>
       <div><label>鎖定俯角（度）</label><input id="ang" type="number" inputmode="decimal" placeholder="俯角"></div>
+      <div><label>斜距（呎）</label><input id="sr" type="number" inputmode="decimal" placeholder="斜距"></div>
     </div>
-  </div>
-
-  <div class="card">
-    <h2>飛機及目標座標</h2>
-    <div class="crow"><span class="nm">飛機 N</span><input id="and" type="number" inputmode="numeric" placeholder="度"><span class="u">°</span><input id="anm" type="number" inputmode="decimal" step="0.01" placeholder="分 00.00"><span class="u">′</span></div>
-    <div class="crow"><span class="nm">飛機 E</span><input id="aed" type="number" inputmode="numeric" placeholder="度"><span class="u">°</span><input id="aem" type="number" inputmode="decimal" step="0.01" placeholder="分 00.00"><span class="u">′</span></div>
-    <div class="crow"><span class="nm">目標 N</span><input id="tnd" type="number" inputmode="numeric" placeholder="度"><span class="u">°</span><input id="tnm" type="number" inputmode="decimal" step="0.01" placeholder="分 00.00"><span class="u">′</span></div>
-    <div class="crow"><span class="nm">目標 E</span><input id="ted" type="number" inputmode="numeric" placeholder="度"><span class="u">°</span><input id="tem" type="number" inputmode="decimal" step="0.01" placeholder="分 00.00"><span class="u">′</span></div>
   </div>
 
   <div class="card">
     <h2>彈著資料</h2>
     <div class="two">
-      <div><label>彈著鐘點方位（1～12）</label><input id="clk" type="number" inputmode="decimal" placeholder="鐘點"></div>
+      <div><label>彈著鐘點（3＝3點，1030＝10點30分）</label><input id="clk" type="number" inputmode="numeric" placeholder="鐘點"></div>
       <div><label>彈著距離（呎）</label><input id="hit" type="number" inputmode="decimal" placeholder="距離"></div>
     </div>
   </div>
@@ -96,16 +89,17 @@ input:focus{outline:2px solid var(--ac)}
 
   <div class="note">
     <b>代號</b><br>A2 本機高度 MSL、B2 目標高度 MSL、C2 斜距、D2 彈著鐘點、E2 彈著距離。高度差 = A2 − B2。<br><br>
-    <b>鎖定角度計算</b><br>斜距 = 高度差 ÷ sin(俯角)<br>水平距離 = 高度差 ÷ tan(俯角)<br><br>
-    <b>雙方座標計算</b><br>水平距離 = 球面大圓距離（地球半徑 3440.065 浬）<br>俯角 = atan(高度差 ÷ 水平距離)<br>斜距 = √(水平距離² + 高度差²)<br><br>
-    <b>彈著密位（C2 分別用兩種斜距）</b><br>θ = D2 × 30°<br>右(+)／左(−) = E2 × sinθ ÷ C2 × 1000<br>遠(+)／近(−) = E2 × cosθ × (高度差 ÷ C2) ÷ C2 × 1000<br>系統+人為 = √(右左² + 遠近²)，單位密位。<br><br>
+    <b>依鎖定角度</b><br>斜距 = 高度差 ÷ sin(俯角)<br>水平距離 = 高度差 ÷ tan(俯角)<br><br>
+    <b>依輸入斜距</b><br>俯角 = asin(高度差 ÷ 斜距)<br>水平距離 = √(斜距² − 高度差²)<br><br>
+    <b>鐘點輸入</b><br>1～12 代表整點；4 位數代表時分，例如 1030 = 10 點 30 分。θ = 鐘點 × 30°（12 點 = 0°）。<br><br>
+    <b>彈著密位（C2 分別用兩種斜距）</b><br>右(+)／左(−) = E2 × sinθ ÷ C2 × 1000<br>遠(+)／近(−) = E2 × cosθ × (高度差 ÷ C2) ÷ C2 × 1000<br>系統+人為 = √(右左² + 遠近²)，單位密位。<br><br>
     <b>判定</b><br>俯角差 ≤1° 吻合，≤3° 偏差，&gt;3° 不符（程式內 TOL_OK / TOL_WARN 可調）。<br><br>
-    ≥1 浬以浬表示，&lt;1 浬以呎表示。1 浬 = 6076.12 呎。未含大氣折射與地球曲率對俯角的修正。<br><br>版本 v9
+    ≥1 浬以浬表示，&lt;1 浬以呎表示。1 浬 = 6076.12 呎。<br><br>版本 v10
   </div>
 </div>
 
 <div id="v2" class="view">
-  <div class="hd"><div>依鎖定角度</div><div>依雙方座標</div><div>差值（鎖定−座標）</div></div>
+  <div class="hd"><div>依鎖定角度</div><div>依輸入斜距</div><div>差值（鎖定−座標）</div></div>
   <div class="blk"><div class="t">斜距</div><div class="cells"><div class="cell" id="ls"></div><div class="cell" id="cs"></div><div class="cell d" id="ds"></div></div></div>
   <div class="blk"><div class="t">俯角</div><div class="cells"><div class="cell" id="la"></div><div class="cell" id="ca"></div><div class="cell d" id="da"></div></div></div>
   <div class="blk"><div class="t">水平距離</div><div class="cells"><div class="cell" id="lg"></div><div class="cell" id="cg"></div><div class="cell d" id="dg"></div></div></div>
@@ -113,7 +107,7 @@ input:focus{outline:2px solid var(--ac)}
 </div>
 
 <div id="v3" class="view">
-  <div class="hd"><div>依鎖定斜距</div><div>依座標斜距</div><div>差值（鎖定−座標）</div></div>
+  <div class="hd"><div>依鎖定斜距</div><div>依輸入斜距</div><div>差值（鎖定−座標）</div></div>
   <div class="blk"><div class="t">C2 斜距</div><div class="cells"><div class="cell" id="s1"></div><div class="cell" id="s2"></div><div class="cell d" id="s3"></div></div></div>
   <div class="blk"><div class="t">系統+人為（密位）</div><div class="cells"><div class="cell" id="y1"></div><div class="cell" id="y2"></div><div class="cell d" id="y3"></div></div></div>
   <div class="blk"><div class="t">遠(+)／近(−)（密位）</div><div class="cells"><div class="cell" id="f1"></div><div class="cell" id="f2"></div><div class="cell d" id="f3"></div></div></div>
@@ -122,8 +116,8 @@ input:focus{outline:2px solid var(--ac)}
 
 <script>
 const $=id=>document.getElementById(id);
-const ids=['ma','mb','ang','tnd','tnm','ted','tem','and','anm','aed','aem','clk','hit'];
-const NM_FT=6076.11549, R_NM=3440.065;
+const ids=['ma','mb','ang','sr','clk','hit'];
+const NM_FT=6076.11549;
 const TOL_OK=1, TOL_WARN=3;
 const fmt=(x,d)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const dist=ft=>Math.abs(ft)>=NM_FT?[fmt(ft/NM_FT,2),'浬']:[fmt(ft,0),'呎'];
@@ -144,23 +138,19 @@ function putm(id,v,signed,tag){
   const txt=(signed?sgn(r):'')+fmt(Math.abs(r),2);
   put(id,txt,'密位'+(tag&&r!==0?' · '+(r>0?tag[0]:tag[1]):''));
 }
-function coord(dId,mId,max,name){
-  const d=$(dId).value, m=$(mId).value;
-  if(d===''&&m==='') return null;
-  const D=+d, M=+m;
-  if(D<0||M<0) return {e:name+'不可為負'};
-  if(M>=60) return {e:name+'的分必須小於 60'};
-  if(D>max||(D===max&&M>0)) return {e:name+'度數超出範圍'};
-  return {v:D+M/60};
-}
-function hav(la1,lo1,la2,lo2){
-  const p1=rad(la1),p2=rad(la2),dp=p2-p1,dl=rad(lo2-lo1);
-  const a=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
-  return 2*Math.asin(Math.min(1,Math.sqrt(a)))*R_NM*NM_FT;
+// 鐘點：1～12 為整點；4 位數為時分（1030＝10:30）。回傳角度或錯誤
+function parseClock(t){
+  if(t==='') return null;
+  const n=+t;
+  if(!Number.isInteger(n)||n<1) return {e:'鐘點格式錯誤，例：3 或 1030'};
+  if(n<=12) return {deg:(n%12)*30};
+  const H=Math.floor(n/100), M=n%100;
+  if(n>=100&&H>=1&&H<=12&&M<60) return {deg:((H%12)+M/60)*30};
+  return {e:'鐘點格式錯誤，例：3 或 1030'};
 }
 // h=高度差, C=斜距, D=鐘點, E=彈著距離
-function mils(h,C,D,E){
-  const th=rad(D*30);
+function mils(h,C,thDeg,E){
+  const th=rad(thDeg);
   const z=v=>Math.abs(v)<1e-9?0:v;
   const rl=z(E*Math.sin(th)), fn=z(E*Math.cos(th)*(h/C));
   return {sys:Math.hypot(rl,fn)/C*1000, fn:fn/C*1000, rl:rl/C*1000};
@@ -170,30 +160,31 @@ const ALL=['ls','cs','ds','la','ca','da','lg','cg','dg','s1','s2','s3','y1','y2'
 function calc(){
   ids.forEach(i=>{try{localStorage.setItem('sr_'+i,$(i).value)}catch(e){}});
   const A=parseFloat($('ma').value), B=parseFloat($('mb').value);
-  const h=A-B, a=parseFloat($('ang').value);
-  const D=parseFloat($('clk').value), E=parseFloat($('hit').value);
-  const an=coord('and','anm',90,'飛機緯度'), ae=coord('aed','aem',180,'飛機經度');
-  const tn=coord('tnd','tnm',90,'目標緯度'), te=coord('ted','tem',180,'目標經度');
-  let err=[an,ae,tn,te].filter(x=>x&&x.e).map(x=>x.e)[0]||'';
-  if(!isNaN(h)&&h<=0) err=err||'本機高度需高於目標高度';
-  if(!isNaN(a)&&(a<0||a>90)) err=err||'俯角需介於 0～90°';
-  if(!isNaN(D)&&(D<0||D>12)) err=err||'彈著鐘點需介於 1～12';
-  if(!isNaN(E)&&E<0) err=err||'彈著距離不可為負';
+  const h=A-B, a=parseFloat($('ang').value), C=parseFloat($('sr').value);
+  const E=parseFloat($('hit').value);
+  const ck=parseClock($('clk').value.trim());
+  let err='';
+  if(!isNaN(h)&&h<=0) err='本機高度需高於目標高度';
+  else if(!isNaN(a)&&(a<0||a>90)) err='俯角需介於 0～90°';
+  else if(!isNaN(C)&&C<=0) err='斜距需大於 0';
+  else if(!isNaN(C)&&!isNaN(h)&&h>0&&C<h) err='斜距不可小於高度差（'+fmt(h,0)+' 呎）';
+  else if(ck&&ck.e) err=ck.e;
+  else if(!isNaN(E)&&E<0) err='彈著距離不可為負';
   $('err').textContent=err;
   ALL.forEach(i=>put(i,null));
   $('st').className='badge'; $('st').textContent='--';
 
   const hOK=!isNaN(h)&&h>0, aOK=!isNaN(a)&&a>=0&&a<=90;
-  const full=[an,ae,tn,te].every(x=>x&&x.v!==undefined);
-  const hitOK=!isNaN(D)&&D>=0&&D<=12&&!isNaN(E)&&E>=0;
+  const cOK=hOK&&!isNaN(C)&&C>=h;
+  const hitOK=ck&&ck.deg!==undefined&&!isNaN(E)&&E>=0;
   let sl,lg,cd,ca,cs;
   if(hOK&&aOK){
     const r=rad(a); sl=h/Math.sin(r); lg=h/Math.tan(r);
     put('ls',...distx(sl)); put('la',fmt(a,2),'°'); put('lg',...distx(lg));
     if(isFinite(sl)) put('s1',...dist(sl));
   }
-  if(hOK&&full){
-    cd=hav(an.v,ae.v,tn.v,te.v); ca=deg(Math.atan2(h,cd)); cs=Math.hypot(cd,h);
+  if(cOK){
+    cs=C; ca=deg(Math.asin(Math.min(1,h/C))); cd=Math.sqrt(Math.max(0,C*C-h*h));
     put('cs',...dist(cs)); put('ca',fmt(ca,2),'°'); put('cg',...dist(cd));
     put('s2',...dist(cs));
   }
@@ -202,7 +193,7 @@ function calc(){
     if(isFinite(ds)){
       const [sn,su]=dist(Math.abs(ds));
       put('ds',sgn(ds)+sn,su,sgn(ds)+fmt(Math.abs(ds)/cs*100,1)+'%');
-      const [n3,u3]=dist(Math.abs(ds)); put('s3',sgn(ds)+n3,u3);
+      put('s3',sgn(ds)+sn,su);
     }
     put('da',sgn(da)+fmt(Math.abs(da),2),'°');
     if(isFinite(dg)){const [gn,gu]=dist(Math.abs(dg));put('dg',sgn(dg)+gn,gu);}
@@ -212,8 +203,8 @@ function calc(){
   }
   // 彈著密位
   if(hOK&&hitOK){
-    const L=(sl!==undefined&&isFinite(sl))?mils(h,sl,D,E):null;
-    const K=cs!==undefined?mils(h,cs,D,E):null;
+    const L=(sl!==undefined&&isFinite(sl))?mils(h,sl,ck.deg,E):null;
+    const K=cs!==undefined?mils(h,cs,ck.deg,E):null;
     const FN=['遠','近'], RL=['右','左'];
     if(L){putm('y1',L.sys,false);putm('f1',L.fn,true,FN);putm('r1',L.rl,true,RL)}
     if(K){putm('y2',K.sys,false);putm('f2',K.fn,true,FN);putm('r2',K.rl,true,RL)}
