@@ -184,6 +184,45 @@ header{flex-wrap:nowrap}
   .page input{font-size:22px;padding:3px 6px}
   .dots{margin-top:3px;font-size:11px}
 }
+/* v1.29 輸入區：第一頁「投彈」2×2；第二頁「報靶｜瞄準」兩欄，各欄上下排列 */
+.page{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;align-content:start;min-width:0}
+.page .h{font-size:20px;font-weight:700;line-height:1.2}
+.page .h.full{grid-column:1/-1}
+.page label{font-size:16px;white-space:nowrap}
+.page.p2 label{font-size:14.5px;letter-spacing:-.4px}
+.page input{font-size:30px;padding:7px 8px}
+.page select{font-size:26px;padding:7px 4px;height:calc(30px*1.2 + 14px + 2px)}
+@media (orientation:landscape){
+  .page{gap:2px 6px}
+  .page .h{font-size:15px}
+  .page label{font-size:12px}
+  .page.p2 label{font-size:11.5px}
+  .page input{font-size:21px;padding:3px 6px}
+  .page select{font-size:19px;padding:3px 4px;height:auto}
+}
+/* v1.30 依手繪圖：投彈 2×2 固定；報靶｜瞄準 兩欄（各欄上下排列），放不下時左右滑動 */
+.card.inp{display:block;overflow:hidden}
+.card.inp .h{font-size:20px;font-weight:700;line-height:1.2;margin-bottom:2px}
+.g22{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.slide{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;container-type:inline-size;scroll-snap-type:x proximity;margin-top:8px}
+.slide::-webkit-scrollbar{display:none}
+.cols{display:flex;gap:10px;width:max-content;padding-right:2px}
+.col{flex:0 0 230px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px}
+@supports (width:1cqw){.col{flex-basis:max(215px,62cqw)}}
+.card.inp label{font-size:17px;white-space:nowrap}
+.card.inp input{font-size:30px;padding:7px 8px}
+.card.inp select{font-size:26px;padding:7px 4px;height:calc(30px*1.2 + 14px + 2px)}
+@media (orientation:landscape){
+  .left{max-height:calc(100dvh - env(safe-area-inset-top) - 12px);overflow-y:auto}
+  .card.inp .h{font-size:15px;margin-bottom:0}
+  .g22{gap:2px 6px}
+  .slide{margin-top:4px}
+  .col{gap:2px;flex-basis:210px}
+  @supports (width:1cqw){.col{flex-basis:max(190px,60cqw)}}
+  .card.inp label{font-size:12px}
+  .card.inp input{font-size:21px;padding:3px 6px}
+  .card.inp select{font-size:19px;padding:3px 4px;height:auto}
+}
 </style>
 </head>
 <body>
@@ -194,23 +233,23 @@ header{flex-wrap:nowrap}
 <header><div class="tabs"><button class="tab on" data-t="1">報靶誤差</button><button class="tab" data-t="2">規格換算</button></div><span><span class="ver" id="ver"></span><button id="clr">清除</button></span></header>
 
 <div class="card inp">
-  <div class="row4">
-    <div><label>航向(度)</label><input id="hdg" type="number" inputmode="decimal" enterkeyhint="next"></div>
-    <div><label>投彈高度(呎)</label><input id="alt" type="number" inputmode="decimal" enterkeyhint="next"></div>
+  <div class="h">投彈</div>
+  <div class="g22">
+    <div><label>航向（度）</label><input id="hdg" type="number" inputmode="decimal" enterkeyhint="next"></div>
     <div><label>斜距</label><input id="rng" type="number" inputmode="decimal" enterkeyhint="next"></div>
-    <div><label>單位</label><select id="ru"><option value="ft">呎</option><option value="nm">浬</option></select></div>
+    <div><label>高度（呎）</label><input id="alt" type="number" inputmode="decimal" enterkeyhint="next"></div>
+    <div><label>斜距單位</label><select id="ru"><option value="ft">呎</option><option value="nm">浬</option></select></div>
   </div>
-  <div class="pager">
-    <div class="page">
-      <div><label>報靶 點鐘（磁北12點）</label><input id="hc" type="text" inputmode="numeric" enterkeyhint="next"></div>
-      <div><label>報靶距離（呎）</label><input id="dist" type="number" inputmode="decimal" enterkeyhint="next"></div>
+  <div class="slide"><div class="cols">
+    <div class="col"><div class="h">報靶</div>
+      <div><label>點鐘（磁北12點）</label><input id="hc" type="text" inputmode="numeric" enterkeyhint="next"></div>
+      <div><label>距離（呎）</label><input id="dist" type="number" inputmode="decimal" enterkeyhint="next"></div>
     </div>
-    <div class="page">
-      <div><label>瞄準點 點鐘（航向12點）</label><input id="ah" type="text" inputmode="numeric" enterkeyhint="next"></div>
-      <div><label>瞄準點偏離 米位</label><input id="am" type="number" inputmode="decimal" enterkeyhint="done"></div>
+    <div class="col"><div class="h">瞄準</div>
+      <div><label>點鐘（航向12點）</label><input id="ah" type="text" inputmode="numeric" enterkeyhint="next"></div>
+      <div><label>偏差 米位</label><input id="am" type="number" inputmode="decimal" enterkeyhint="done"></div>
     </div>
-  </div>
-  <div class="dots"><i class="on"></i><i></i><span>報靶 ⟷ 瞄準點　左右滑動</span></div>
+  </div></div>
 </div>
 </div>
 
@@ -262,23 +301,23 @@ header{flex-wrap:nowrap}
 <header><div class="tabs"><button class="tab" data-t="1">報靶誤差</button><button class="tab" data-t="2">規格換算</button></div><span><span class="ver" id="ver2"></span><button id="clr2">清除</button></span></header>
 
 <div class="card inp">
-  <div class="row4">
-    <div><label>航向(度)</label><input id="hdg2" type="number" inputmode="decimal" enterkeyhint="next"></div>
-    <div><label>投彈高度(呎)</label><input id="alt2" type="number" inputmode="decimal" enterkeyhint="next"></div>
+  <div class="h">投彈</div>
+  <div class="g22">
+    <div><label>航向（度）</label><input id="hdg2" type="number" inputmode="decimal" enterkeyhint="next"></div>
     <div><label>斜距</label><input id="rng2" type="number" inputmode="decimal" enterkeyhint="next"></div>
-    <div><label>單位</label><select id="ru2"><option value="ft">呎</option><option value="nm">浬</option></select></div>
+    <div><label>高度（呎）</label><input id="alt2" type="number" inputmode="decimal" enterkeyhint="next"></div>
+    <div><label>斜距單位</label><select id="ru2"><option value="ft">呎</option><option value="nm">浬</option></select></div>
   </div>
-  <div class="pager">
-    <div class="page">
-      <div><label>報靶 點鐘（磁北12點）</label><input id="hc2" type="text" inputmode="numeric" enterkeyhint="next"></div>
-      <div><label>誤差規格值（mr）</label><input id="spec" type="number" inputmode="decimal" enterkeyhint="next"></div>
+  <div class="slide"><div class="cols">
+    <div class="col"><div class="h">報靶</div>
+      <div><label>點鐘（磁北12點）</label><input id="hc2" type="text" inputmode="numeric" enterkeyhint="next"></div>
+      <div><label>規格值（mr）</label><input id="spec" type="number" inputmode="decimal" enterkeyhint="next"></div>
     </div>
-    <div class="page">
-      <div><label>瞄準點 點鐘（航向12點）</label><input id="ah2" type="text" inputmode="numeric" enterkeyhint="next"></div>
-      <div><label>瞄準點偏離 米位</label><input id="am2" type="number" inputmode="decimal" enterkeyhint="done"></div>
+    <div class="col"><div class="h">瞄準</div>
+      <div><label>點鐘（航向12點）</label><input id="ah2" type="text" inputmode="numeric" enterkeyhint="next"></div>
+      <div><label>偏差 米位</label><input id="am2" type="number" inputmode="decimal" enterkeyhint="done"></div>
     </div>
-  </div>
-  <div class="dots"><i class="on"></i><i></i><span>報靶 ⟷ 瞄準點　左右滑動</span></div>
+  </div></div>
 </div>
 </div>
 
@@ -319,7 +358,7 @@ header{flex-wrap:nowrap}
 </div>
 
 <script>
-const VERSION="v1.28";
+const VERSION="v1.30";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 const NM=6076.12, RINGS=[75,150,300], D=Math.PI/180;
@@ -388,7 +427,7 @@ function calc(){
   plot({n:d*Math.cos(ang*D), e:d*Math.sin(ang*D)}, toNE(aimF), $('ctr').value);
 }
 
-const ORDER=["hdg","alt","rng","hc","dist","ah","am"];
+const ORDER=["hdg","rng","alt","hc","dist","ah","am"];
 ORDER.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   if(e.key!=="Enter")return;
   e.preventDefault();
@@ -396,7 +435,7 @@ ORDER.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   if(nx){$(nx).focus();$(nx).select&&$(nx).select()}else $(id).blur();
 }));
 document.querySelectorAll('#v1 input,#v1 select').forEach(e=>e.addEventListener('input',calc));
-$('clr').onclick=()=>{document.querySelectorAll('#v1 input').forEach(i=>i.value="");document.querySelectorAll('#v1 .pager').forEach(g=>g.scrollLeft=0);calc();$('hdg').focus()};
+$('clr').onclick=()=>{document.querySelectorAll('#v1 input').forEach(i=>i.value="");document.querySelectorAll('#v1 .slide').forEach(g=>g.scrollLeft=0);calc();$('hdg').focus()};
 calc();
 
 /* ================= 規格換算頁 ================= */
@@ -474,14 +513,14 @@ function calc2(){
   plot2({pts,hours,sel,aim:toNE(aimF)});
   $('ptxt2').innerHTML=`規格範圍：沿航向 ±<b>${(E/s).toFixed(0)}</b> 呎、橫向 ±<b>${E.toFixed(0)}</b> 呎　<span style="color:var(--ac)">數字＝航向點鐘</span>`+(sel?`　<span style="color:var(--rd)">紅線＝靶心至報靶方向邊界</span>`:"");
 }
-const ORDER2=["hdg2","alt2","rng2","hc2","spec","ah2","am2"];
+const ORDER2=["hdg2","rng2","alt2","hc2","spec","ah2","am2"];
 ORDER2.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   if(e.key!=="Enter")return;e.preventDefault();
   const nx=ORDER2[i+1];
   if(nx){$(nx).focus();$(nx).select&&$(nx).select()}else $(id).blur();
 }));
 document.querySelectorAll('#v2 input,#v2 select').forEach(e=>e.addEventListener('input',calc2));
-$('clr2').onclick=()=>{document.querySelectorAll('#v2 input').forEach(i=>i.value="");document.querySelectorAll('#v2 .pager').forEach(g=>g.scrollLeft=0);calc2();$('hdg2').focus()};
+$('clr2').onclick=()=>{document.querySelectorAll('#v2 input').forEach(i=>i.value="");document.querySelectorAll('#v2 .slide').forEach(g=>g.scrollLeft=0);calc2();$('hdg2').focus()};
 calc2();
 
 /* 滑動頁面指示點 */
