@@ -269,6 +269,25 @@ input.bad{border-color:var(--rd);color:var(--rd)}
   .clk label{font-size:12px}
   .clk input{font-size:21px;padding:3px 6px}
 }
+/* v1.37 規格值 密位→呎：左點鐘輸入、右兩行結果，精簡排版 */
+.cv{display:grid;grid-template-columns:38% 1fr;gap:10px;align-items:end}
+.cv .clk{margin:0}
+.cv .clk label{white-space:normal;line-height:1.15;font-size:16px;margin-bottom:3px}
+.cv .clk input{font-size:30px}
+.cv .outs{display:flex;flex-direction:column}
+#v2 .cv .tot{padding:0;gap:4px}
+#v2 .cv .tot span{font-size:19px;font-weight:700}
+.cv .tot b{font-size:38px;line-height:1.1}
+.cv .tot b u{font-size:16px;margin-left:2px}
+.cv .tot+.tot{margin-top:3px;padding-top:3px}
+.card .ttl#b_ttl{font-size:19px;font-weight:700;color:var(--tx);margin-bottom:4px}
+@media (orientation:landscape){
+  .cv .clk label{font-size:12px}
+  .cv .clk input{font-size:21px}
+  #v2 .cv .tot span{font-size:15px}
+  .cv .tot b{font-size:28px}
+  .card .ttl#b_ttl{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -371,10 +390,14 @@ input.bad{border-color:var(--rd);color:var(--rd)}
 </div>
 
 <div class="card">
-  <div class="ttl" id="b_ttl">規格值換算距離（呎）</div>
-  <div class="clk"><label>點鐘（磁北12點）</label><input id="hc2" type="text" maxlength="4" inputmode="numeric" enterkeyhint="done"></div>
-  <div class="tot"><span>（距靶心）</span><b><i id="b_ft">–</i><u>呎</u></b></div>
-  <div class="tot"><span>（距瞄準點）</span><b><i id="b_out">–</i><u>呎</u></b></div>
+  <div class="ttl" id="b_ttl">規格值 密位→呎</div>
+  <div class="cv">
+    <div class="clk"><label>點鐘（磁北12點）</label><input id="hc2" type="text" maxlength="4" inputmode="numeric" enterkeyhint="done"></div>
+    <div class="outs">
+      <div class="tot"><span>距靶心</span><b><i id="b_ft">–</i><u>呎</u></b></div>
+      <div class="tot"><span>距瞄準點</span><b><i id="b_out">–</i><u>呎</u></b></div>
+    </div>
+  </div>
 </div>
 </div>
 <div class="right">
@@ -408,7 +431,7 @@ input.bad{border-color:var(--rd);color:var(--rd)}
 </div>
 
 <script>
-const VERSION="v1.36";
+const VERSION="v1.37";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -548,10 +571,6 @@ function calc2(){
   const hdg=hv('hdg2'), alt=num('alt2'), rngIn=num('rng2'), spec=num('spec'),
         am=parseFloat($('am2').value)||0, aang=ck('ah2'), ang=ck('hc2');
   const rng=$('ru2').value==="nm"?rngIn*NM:rngIn;
-  /* 標題：X 點鐘規格值換算距離（呎），X＝所輸入的報靶點鐘 */
-  if(ang===null){$('b_ttl').textContent="規格值換算距離（呎）"}
-  else{const hh=Math.floor(ang/30)||12, mm=Math.round((ang%30)*2);
-    $('b_ttl').textContent=(mm===0?hh:hh+":"+String(mm).padStart(2,"0"))+" 點鐘規格值換算距離（呎）"}
   const outs=["b_ft","b_out","b_fwd","b_lat","b_rel","b_aim"];
   if(!(rng>0&&alt>0&&spec>0)||isNaN(hdg)){
     outs.forEach(i=>$(i).textContent="–");plot2(null);

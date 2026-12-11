@@ -1,4 +1,4 @@
-const CACHE='mil-calc-v1.36';
+const CACHE='mil-calc-v1.37';
 const FILES=['./','./index.html','./manifest.json','./icon-180.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));
