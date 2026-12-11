@@ -269,7 +269,7 @@ input.bad{border-color:var(--rd);color:var(--rd)}
   .clk label{font-size:12px}
   .clk input{font-size:21px;padding:3px 6px}
 }
-/* v1.37 規格值 密位→呎：左點鐘輸入、右兩行結果，精簡排版 */
+/* v1.37 規格值換算：密位→呎：左點鐘輸入、右兩行結果，精簡排版 */
 .cv{display:grid;grid-template-columns:38% 1fr;gap:10px;align-items:end}
 .cv .clk{margin:0}
 .cv .clk label{white-space:normal;line-height:1.15;font-size:16px;margin-bottom:3px}
@@ -390,7 +390,7 @@ input.bad{border-color:var(--rd);color:var(--rd)}
 </div>
 
 <div class="card">
-  <div class="ttl" id="b_ttl">規格值 密位→呎</div>
+  <div class="ttl" id="b_ttl">規格值換算：密位→呎</div>
   <div class="cv">
     <div class="clk"><label>點鐘（磁北12點）</label><input id="hc2" type="text" maxlength="4" inputmode="numeric" enterkeyhint="done"></div>
     <div class="outs">
@@ -431,7 +431,7 @@ input.bad{border-color:var(--rd);color:var(--rd)}
 </div>
 
 <script>
-const VERSION="v1.37";
+const VERSION="v1.38";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -521,6 +521,9 @@ ORDER.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   const nx=ORDER[i+1];
   if(nx){$(nx).focus();$(nx).select&&$(nx).select()}else $(id).blur();
 }));
+/* 跳格順序（Enter、鍵盤上方 ▲▼ 皆依此順序） */
+ORDER.forEach((id,i)=>{$(id).tabIndex=i+1});
+document.querySelectorAll('.seg button').forEach(b=>{b.tabIndex=-1});
 document.querySelectorAll('#v1 input,#v1 select').forEach(e=>e.addEventListener('input',calc));
 $('clr').onclick=()=>{document.querySelectorAll('#v1 input').forEach(i=>i.value="");document.querySelectorAll('#v1 .strip').forEach(g=>g.scrollLeft=0);calc();hints('v1','e1');$('hdg').focus()};
 calc();
@@ -600,7 +603,8 @@ function calc2(){
   plot2({pts,hours,sel,aim:toNE(aimF)});
   $('ptxt2').innerHTML=`規格範圍：沿航向 ±<b>${(E/s).toFixed(0)}</b> 呎、橫向 ±<b>${E.toFixed(0)}</b> 呎　<span style="color:var(--ac)">數字＝航向點鐘</span>`+(sel?`　<span style="color:var(--rd)">紅線＝靶心至報靶方向邊界</span>`:"");
 }
-const ORDER2=["hdg2","rng2","alt2","spec","ah2","am2","hc2"];
+const ORDER2=["hdg2","rng2","alt2","spec","hc2","ah2","am2"];
+ORDER2.forEach((id,i)=>{$(id).tabIndex=i+1});
 ORDER2.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   if(e.key!=="Enter")return;e.preventDefault();
   const nx=ORDER2[i+1];
