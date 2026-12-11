@@ -363,9 +363,9 @@ input.bad{border-color:var(--rd);color:var(--rd)}
 </div>
 
 <div class="card">
-  <div class="ttl">報靶點鐘方向之誤差規格</div>
-  <div class="tot"><span>誤差規格值（距靶心）</span><b><i id="b_ft">–</i><u>呎</u></b></div>
-  <div class="tot"><span>徑向誤差（距瞄準點）</span><b><i id="b_out">–</i><u>呎</u></b></div>
+  <div class="ttl" id="b_ttl">規格值換算距離（呎）</div>
+  <div class="tot"><span>（距靶心）</span><b><i id="b_ft">–</i><u>呎</u></b></div>
+  <div class="tot"><span>（距瞄準點）</span><b><i id="b_out">–</i><u>呎</u></b></div>
 </div>
 </div>
 <div class="right">
@@ -399,7 +399,7 @@ input.bad{border-color:var(--rd);color:var(--rd)}
 </div>
 
 <script>
-const VERSION="v1.34";
+const VERSION="v1.35";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -539,6 +539,10 @@ function calc2(){
   const hdg=hv('hdg2'), alt=num('alt2'), rngIn=num('rng2'), spec=num('spec'),
         am=parseFloat($('am2').value)||0, aang=ck('ah2'), ang=ck('hc2');
   const rng=$('ru2').value==="nm"?rngIn*NM:rngIn;
+  /* 標題：X 點鐘規格值換算距離（呎），X＝所輸入的報靶點鐘 */
+  if(ang===null){$('b_ttl').textContent="規格值換算距離（呎）"}
+  else{const hh=Math.floor(ang/30)||12, mm=Math.round((ang%30)*2);
+    $('b_ttl').textContent=(mm===0?hh:hh+":"+String(mm).padStart(2,"0"))+" 點鐘規格值換算距離（呎）"}
   const outs=["b_ft","b_out","b_fwd","b_lat","b_rel","b_aim"];
   if(!(rng>0&&alt>0&&spec>0)||isNaN(hdg)){
     outs.forEach(i=>$(i).textContent="–");plot2(null);
