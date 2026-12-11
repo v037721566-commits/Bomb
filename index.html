@@ -260,6 +260,15 @@ input.bad{border-color:var(--rd);color:var(--rd)}
 .errmsg{margin-top:6px;font-size:14px;line-height:1.4;color:var(--rd)}
 .errmsg[hidden]{display:none}
 @media (orientation:landscape){.errmsg{font-size:11px;margin-top:3px}}
+/* v1.36 規格值換算距離區的點鐘輸入格 */
+.clk{margin:4px 0 8px}
+.clk label{font-size:17px}
+.clk input{font-size:30px;padding:7px 8px}
+@media (orientation:landscape){
+  .clk{margin:2px 0 4px}
+  .clk label{font-size:12px}
+  .clk input{font-size:21px;padding:3px 6px}
+}
 </style>
 </head>
 <body>
@@ -267,7 +276,7 @@ input.bad{border-color:var(--rd);color:var(--rd)}
 <div class="screen">
 <div class="left">
 <div class="fixed">
-<header><div class="tabs"><button class="tab on" data-t="1">報靶誤差</button><button class="tab" data-t="2">規格換算</button></div><span><span class="ver" id="ver"></span><button id="clr">清除</button></span></header>
+<header><div class="tabs"><button class="tab on" data-t="1">彈著誤差</button><button class="tab" data-t="2">規格換算</button></div><span><span class="ver" id="ver"></span><button id="clr">清除</button></span></header>
 
 <div class="card inp">
   <div class="strip">
@@ -283,7 +292,7 @@ input.bad{border-color:var(--rd);color:var(--rd)}
       <div><label>點鐘（磁北12點）</label><input id="hc" type="text" maxlength="4" inputmode="numeric" enterkeyhint="next"></div>
       <div><label>距離（呎）</label><input id="dist" type="number" inputmode="decimal" enterkeyhint="next"></div>
     </div>
-    <div class="box b3"><div class="h">瞄準</div>
+    <div class="box b3"><div class="h">瞄準偏差</div>
       <div><label>點鐘（航向12點）</label><input id="ah" type="text" maxlength="4" inputmode="numeric" enterkeyhint="next"></div>
       <div><label>偏差 密位</label><input id="am" type="number" inputmode="decimal" enterkeyhint="done"></div>
     </div>
@@ -337,11 +346,11 @@ input.bad{border-color:var(--rd);color:var(--rd)}
 <div class="screen">
 <div class="left">
 <div class="fixed">
-<header><div class="tabs"><button class="tab" data-t="1">報靶誤差</button><button class="tab" data-t="2">規格換算</button></div><span><span class="ver" id="ver2"></span><button id="clr2">清除</button></span></header>
+<header><div class="tabs"><button class="tab" data-t="1">彈著誤差</button><button class="tab" data-t="2">規格換算</button></div><span><span class="ver" id="ver2"></span><button id="clr2">清除</button></span></header>
 
 <div class="card inp">
   <div class="strip">
-    <div class="box b1"><div class="h">投彈</div>
+    <div class="box b1"><div class="h">投彈條件</div>
       <div class="g22">
         <div><label>航向（度）</label><input id="hdg2" type="number" min="0" max="360" step="any" inputmode="decimal" enterkeyhint="next"></div>
         <div><label>斜距</label><input id="rng2" type="number" inputmode="decimal" enterkeyhint="next"></div>
@@ -349,11 +358,10 @@ input.bad{border-color:var(--rd);color:var(--rd)}
         <div><label>斜距單位</label><select id="ru2" hidden><option value="ft">呎</option><option value="nm">浬</option></select><div class="seg" data-for="ru2"><button type="button" data-v="ft" class="on">呎</button><button type="button" data-v="nm">浬</button></div></div>
       </div>
     </div>
-    <div class="box b2"><div class="h">報靶</div>
-      <div><label>點鐘（磁北12點）</label><input id="hc2" type="text" maxlength="4" inputmode="numeric" enterkeyhint="next"></div>
+    <div class="box b2"><div class="h">規格值</div>
       <div><label>規格值（密位）</label><input id="spec" type="number" inputmode="decimal" enterkeyhint="next"></div>
     </div>
-    <div class="box b3"><div class="h">瞄準</div>
+    <div class="box b3"><div class="h">瞄準偏差</div>
       <div><label>點鐘（航向12點）</label><input id="ah2" type="text" maxlength="4" inputmode="numeric" enterkeyhint="next"></div>
       <div><label>偏差 密位</label><input id="am2" type="number" inputmode="decimal" enterkeyhint="done"></div>
     </div>
@@ -364,6 +372,7 @@ input.bad{border-color:var(--rd);color:var(--rd)}
 
 <div class="card">
   <div class="ttl" id="b_ttl">規格值換算距離（呎）</div>
+  <div class="clk"><label>點鐘（磁北12點）</label><input id="hc2" type="text" maxlength="4" inputmode="numeric" enterkeyhint="done"></div>
   <div class="tot"><span>（距靶心）</span><b><i id="b_ft">–</i><u>呎</u></b></div>
   <div class="tot"><span>（距瞄準點）</span><b><i id="b_out">–</i><u>呎</u></b></div>
 </div>
@@ -392,14 +401,14 @@ input.bad{border-color:var(--rd);color:var(--rd)}
   <b>報靶點鐘</b>以<b>磁北</b>為12點：θ＝報靶方位−航向。<b>瞄準點點鐘</b>以<b>航向</b>為12點。<br>
   沿航向（θ＝0°、180°）＝規格值×斜距÷1000÷(投彈高度÷斜距)；橫向（θ＝90°、270°）＝規格值×斜距÷1000。<br>
   <b>誤差規格值（呎，距靶心）</b>：由報靶點鐘與規格值（密位）算出，是報靶方向的規格邊界（紅點）距三環靶靶心的呎數；靶心選「瞄準點」時，改為距瞄準點。圖上紅點旁標示的就是這個呎數。<b>地面徑向誤差（距瞄準點）</b>則一律從瞄準點量起。<br>
-  <b>三環靶</b>以磁北朝上、東在右；規格範圍的中心是瞄準點（由瞄準點點鐘與偏離密位換算，換算方式同「報靶誤差」頁）。<br>
+  <b>三環靶</b>以磁北朝上、東在右；規格範圍的中心是瞄準點（由瞄準點點鐘與偏離密位換算，換算方式同「彈著誤差」頁）。<br>
   藍色曲線是各方向的規格邊界；圓點與數字是<b>航向</b>各點鐘（航向＝12），把各點鐘的規格值連成封閉線；紅線從三環靶靶心畫到報靶點鐘方向的規格邊界（紅點）。半徑75、150、300呎。<br>
   1浬＝6076.12呎。點鐘輸入：1030＝10點30分。需填斜距、投彈高度與規格值。</details>
 </div>
 </div>
 
 <script>
-const VERSION="v1.35";
+const VERSION="v1.36";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -572,7 +581,7 @@ function calc2(){
   plot2({pts,hours,sel,aim:toNE(aimF)});
   $('ptxt2').innerHTML=`規格範圍：沿航向 ±<b>${(E/s).toFixed(0)}</b> 呎、橫向 ±<b>${E.toFixed(0)}</b> 呎　<span style="color:var(--ac)">數字＝航向點鐘</span>`+(sel?`　<span style="color:var(--rd)">紅線＝靶心至報靶方向邊界</span>`:"");
 }
-const ORDER2=["hdg2","rng2","alt2","hc2","spec","ah2","am2"];
+const ORDER2=["hdg2","rng2","alt2","spec","ah2","am2","hc2"];
 ORDER2.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   if(e.key!=="Enter")return;e.preventDefault();
   const nx=ORDER2[i+1];
