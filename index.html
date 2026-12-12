@@ -439,14 +439,14 @@ body{touch-action:pan-x pan-y}
   系統（排除人為瞄準偏差）：瞄準點偏離密位與「系統＋人為」同一單位（視線投影後的徑向密位），方向為瞄準點點鐘（航向12點）。換算成呎：偏離呎數＝密位×斜距÷1000÷√((投彈高度÷斜距×cosθ)²＋sin²θ)（θ為瞄準點點鐘角）；報靶位置減去瞄準點位置後，同樣換算並開根號。未填視為0，需有斜距。<br>
   <b>規格值（密位）</b>：與「系統＋人為」「系統」各自比較，不大於規格值為「符規」，大於為「不符規」（以畫面顯示的兩位小數比較）。<br>
   <b>規格值換算：密位→呎</b>（相對航向之彈著誤差向右滑）：輸入點鐘（磁北12點），算出該方向規格邊界距靶心、距瞄準點的呎數；勾選「顯示規格範圍」時，圖上會畫出紅線。<br>
-  勾選<b>「顯示規格範圍」</b>：三環靶上出現以瞄準點為中心、各點鐘規格值連成的藍色封閉線。靶心選「目標」時，藍線上的圓點與數字是從靶心起算的<b>磁北整點</b>方向（磁北＝12）與規格範圍的交點；靶心選「瞄準點」時是<b>航向整點</b>方向（航向＝12）。需航向、投彈高度、斜距、規格值。<br>
+  勾選<b>「顯示規格範圍」</b>：三環靶上出現以瞄準點為中心、各點鐘規格值連成的藍色封閉線。藍線上的圓點與數字<b>一律以磁北為12點</b>：靶心選「目標」時，是從靶心起算的磁北整點方向與規格範圍的交點；靶心選「瞄準點」時，是從瞄準點起算的磁北整點方向與規格範圍的交點。需航向、投彈高度、斜距、規格值。<br>
   <b>三環靶</b>以磁北為12點（磁北朝上、東在右）：報靶點依報靶點鐘畫出，瞄準點由航向轉成磁北方位後畫出。半徑75、150、300呎。<br>
   1浬＝6076.12呎。未填斜距或投彈高度則不顯示密位。</details>
   </div>
 </div>
 
 <script>
-const VERSION="v1.46";
+const VERSION="v1.47";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -485,12 +485,13 @@ function specGeom(hdg,alt,rng,spec,aang,am){
   const at=th=>{const L=Lg(th);return{a:aimF.a+L*Math.cos(th),c:aimF.c+L*Math.sin(th)}};
   return{s,E,Lg,aimF,toNE,at};
 }
-/* 藍線上的 12 個點鐘圓點（整點）：
-   靶心＝瞄準點 → 航向 1～12 點方向；靶心＝目標 → 從靶心起算、磁北 1～12 點方向與規格範圍的交點 */
+/* 藍線上的 12 個點鐘圓點（整點），數字一律以磁北為 12：
+   靶心＝瞄準點 → 從瞄準點起算的磁北 1～12 點方向；靶心＝目標 → 從靶心起算的磁北 1～12 點方向與規格範圍的交點 */
 function hourPoints(g,hdg,mode){
   const out=[],h=hdg*D;
   for(let k=0;k<12;k++){
-    if(mode==="a"){out.push({n:k||12,p:g.toNE(g.at(k*30*D))});continue}
+    /* 靶心＝瞄準點：從瞄準點起算的磁北 k 點方向（磁方位 k×30° 換成相對航向角 k×30°−航向） */
+    if(mode==="a"){out.push({n:k||12,p:g.toNE(g.at(k*30*D-h))});continue}
     const phi=k*30*D-h,c=Math.cos(phi),sn=Math.sin(phi);
     const qa=g.s*g.s*c*c+sn*sn,qb=g.s*g.s*g.aimF.a*c+g.aimF.c*sn,qc=g.s*g.s*g.aimF.a*g.aimF.a+g.aimF.c*g.aimF.c-g.E*g.E;
     const disc=qb*qb-qa*qc;if(disc<0)continue;
@@ -552,7 +553,7 @@ function plot(imp,aim,center,env){
   $('plot').innerHTML=s;
   const ring=rI<=75?"第一圈內":rI<=150?"第二圈內":rI<=300?"第三圈內":"三環外";
   $('ptxt').innerHTML=`距${center==="a"?"瞄準點":"目標"} <b>${rI.toFixed(1)}</b> 呎，${ring}`+
-    (center==="t"&&rA>0.01?`　<span style="color:var(--ac)">✚瞄準點（距靶心 ${rA.toFixed(1)} 呎）</span>`:"")+`　<span style="color:var(--rd)">●報靶</span>`+(env?`　<span style="color:var(--ac)">藍線＝規格範圍，數字＝${center==="a"?"航向":"磁北"}點鐘</span>`:"");
+    (center==="t"&&rA>0.01?`　<span style="color:var(--ac)">✚瞄準點（距靶心 ${rA.toFixed(1)} 呎）</span>`:"")+`　<span style="color:var(--rd)">●報靶</span>`+(env?`　<span style="color:var(--ac)">藍線＝規格範圍，數字＝磁北點鐘</span>`:"");
 }
 
 function calc(){
