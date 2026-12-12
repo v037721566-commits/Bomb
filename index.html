@@ -380,9 +380,13 @@ body{touch-action:pan-x pan-y}
   #v1 .rbox.r2 .tot span{font-size:15px}
   #v1 .rbox.r2 .tot b{font-size:26px}
 }
+/* v1.52 隱形的前後欄位，讓鍵盤上方 ▲▼ 隨時有目標可跳 */
+.sent{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;border:0;padding:0;margin:0;font-size:16px;pointer-events:none;background:transparent}
+#snext{top:4px}
 </style>
 </head>
 <body>
+<input id="sprev" class="sent" type="text" inputmode="decimal" autocomplete="off" aria-hidden="true">
 <div id="v1" class="view">
 <div class="screen">
 <div class="left">
@@ -474,8 +478,9 @@ body{touch-action:pan-x pan-y}
   </div>
 </div>
 
+<input id="snext" class="sent" type="text" inputmode="decimal" autocomplete="off" aria-hidden="true">
 <script>
-const VERSION="v1.51";
+const VERSION="v1.52";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -627,7 +632,8 @@ ORDER.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   if(nx){$(nx).focus();$(nx).select&&$(nx).select()}else $(id).blur();
 }));
 /* 跳格順序（Enter、鍵盤上方 ▲▼ 皆依此順序） */
-ORDER.forEach((id,i)=>{$(id).tabIndex=i+1});
+ORDER.forEach((id,i)=>{$(id).tabIndex=i+2});
+$('sprev').tabIndex=1;$('snext').tabIndex=100;
 document.querySelectorAll('.seg button').forEach(b=>{b.tabIndex=-1});
 document.querySelectorAll('#v1 input,#v1 select').forEach(e=>e.addEventListener('input',calc));
 $('clr').onclick=()=>{document.querySelectorAll('#v1 input').forEach(i=>{if(i.type==='checkbox')i.checked=false;else i.value=""});document.querySelectorAll('#v1 .strip').forEach(g=>g.scrollLeft=0);calc();hints('v1','e1');$('hdg').focus()};
@@ -647,9 +653,19 @@ function guard(order){
     }
     last=idx;
   }));
+  /* 鍵盤上方 ▼▲ 在「下一格／上一格被橫向捲動遮住」時，會落在頁面最後／最前的隱形欄位，
+     這裡把它導向正確的下一格／上一格；已在最後／最前一格則留在原處 */
+  const hop=dir=>{
+    if(last===null)return;
+    const want=last+dir;
+    if(order[want]){last=want;$(order[want]).focus()}
+    else $(order[last]).focus();
+  };
+  $('snext').addEventListener('focus',()=>setTimeout(()=>hop(1),0));
+  $('sprev').addEventListener('focus',()=>setTimeout(()=>hop(-1),0));
   document.addEventListener('focusout',()=>setTimeout(()=>{
     const a=document.activeElement;
-    if(!a||!order.includes(a.id))last=null;
+    if(!a||(!order.includes(a.id)&&a.id!=='snext'&&a.id!=='sprev'))last=null;
   },80));
 }
 guard(ORDER);
