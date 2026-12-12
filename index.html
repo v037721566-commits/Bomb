@@ -296,6 +296,11 @@ body{touch-action:pan-x pan-y}
 .zb{display:flex;gap:4px;margin-left:auto}
 .zb button{padding:2px 10px;font-size:22px;line-height:1.2;border-radius:8px}
 @media (orientation:landscape){.zb button{font-size:16px;padding:1px 8px}}
+/* v1.41 靶心選單：標籤縮短、選單加寬 */
+.plotbar{gap:8px}
+.plotbar select{min-width:5.2em;max-width:6.5em;font-size:24px;flex:0 1 auto}
+.zb button{padding:2px 9px}
+@media (orientation:landscape){.plotbar select{min-width:7em;font-size:16px}}
 </style>
 </head>
 <body>
@@ -337,7 +342,7 @@ body{touch-action:pan-x pan-y}
 </div>
 <div class="right">
 <div class="card plotcard">
-  <div class="plotbar"><label>三環靶靶心</label>
+  <div class="plotbar"><label>靶心</label>
     <select id="ctr"><option value="t">目標</option><option value="a">瞄準點</option></select><span class="zb" data-svg="plot"><button type="button" data-z="in" tabindex="-1">＋</button><button type="button" data-z="out" tabindex="-1">－</button><button type="button" data-z="reset" tabindex="-1">⟲</button></span></div>
   <div class="plotwrap"><svg id="plot" viewBox="6 6 288 288"></svg></div>
   <div id="ptxt">–</div>
@@ -410,7 +415,7 @@ body{touch-action:pan-x pan-y}
 </div>
 <div class="right">
 <div class="card plotcard">
-  <div class="plotbar"><label>三環靶靶心</label>
+  <div class="plotbar"><label>靶心</label>
     <select id="ctr2"><option value="t">目標</option><option value="a">瞄準點</option></select><span class="zb" data-svg="plot2"><button type="button" data-z="in" tabindex="-1">＋</button><button type="button" data-z="out" tabindex="-1">－</button><button type="button" data-z="reset" tabindex="-1">⟲</button></span></div>
   <div class="plotwrap"><svg id="plot2" viewBox="6 6 288 288"></svg></div>
   <div id="ptxt2">–</div>
@@ -439,7 +444,7 @@ body{touch-action:pan-x pan-y}
 </div>
 
 <script>
-const VERSION="v1.40";
+const VERSION="v1.41";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
