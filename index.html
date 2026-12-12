@@ -431,7 +431,7 @@ input.bad{border-color:var(--rd);color:var(--rd)}
 </div>
 
 <script>
-const VERSION="v1.38";
+const VERSION="v1.39";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -514,7 +514,7 @@ function calc(){
   plot({n:d*Math.cos(ang*D), e:d*Math.sin(ang*D)}, toNE(aimF), $('ctr').value);
 }
 
-const ORDER=["hdg","rng","alt","hc","dist","ah","am"];
+const ORDER=["hdg","rng","alt","hc","dist","ah","am","ctr"];
 ORDER.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   if(e.key!=="Enter")return;
   e.preventDefault();
@@ -603,8 +603,28 @@ function calc2(){
   plot2({pts,hours,sel,aim:toNE(aimF)});
   $('ptxt2').innerHTML=`規格範圍：沿航向 ±<b>${(E/s).toFixed(0)}</b> 呎、橫向 ±<b>${E.toFixed(0)}</b> 呎　<span style="color:var(--ac)">數字＝航向點鐘</span>`+(sel?`　<span style="color:var(--rd)">紅線＝靶心至報靶方向邊界</span>`:"");
 }
-const ORDER2=["hdg2","rng2","alt2","spec","hc2","ah2","am2"];
+const ORDER2=["hdg2","rng2","alt2","spec","ah2","am2","hc2","ctr2"];
 ORDER2.forEach((id,i)=>{$(id).tabIndex=i+1});
+
+/* 鍵盤上方 ▲▼ 若跳過了被橫向捲動遮住的欄位，就導回正確順序：
+   上半部（投彈／報靶／瞄準）跳完 → 下方區域 → 最後是三環靶靶心 */
+let lastTouch=0;
+["pointerdown","touchstart","mousedown"].forEach(t=>document.addEventListener(t,()=>{lastTouch=Date.now()},true));
+function guard(order){
+  let last=null;
+  order.forEach((id,idx)=>$(id).addEventListener('focus',()=>{
+    if(last!==null&&Date.now()-lastTouch>700){
+      const want=idx>last?last+1:(idx<last?last-1:idx);
+      if(want!==idx&&order[want]){last=want;setTimeout(()=>$(order[want]).focus(),0);return}
+    }
+    last=idx;
+  }));
+  document.addEventListener('focusout',()=>setTimeout(()=>{
+    const a=document.activeElement;
+    if(!a||!order.includes(a.id))last=null;
+  },80));
+}
+guard(ORDER);guard(ORDER2);
 ORDER2.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   if(e.key!=="Enter")return;e.preventDefault();
   const nx=ORDER2[i+1];
