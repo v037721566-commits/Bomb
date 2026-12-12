@@ -301,6 +301,16 @@ body{touch-action:pan-x pan-y}
 .plotbar select{min-width:5.2em;max-width:6.5em;font-size:24px;flex:0 1 auto}
 .zb button{padding:2px 9px}
 @media (orientation:landscape){.plotbar select{min-width:7em;font-size:16px}}
+/* v1.42 提醒框；橫屏時結果小格子歸左版面，左版面可獨立上下滑動 */
+.box.bnote{flex:0 0 40%;border-style:dashed;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:600;color:var(--sub);line-height:1.35}
+.view .card.g{order:5}
+.view .foot{order:6}
+@media (orientation:landscape){
+  .box.bnote{font-size:14px}
+  .left .card.g{order:0}
+  .left{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .left::-webkit-scrollbar{display:none}
+}
 </style>
 </head>
 <body>
@@ -328,6 +338,7 @@ body{touch-action:pan-x pan-y}
       <div><label>點鐘（航向12點）</label><input id="ah" type="text" maxlength="4" inputmode="numeric" enterkeyhint="next"></div>
       <div><label>偏差 密位</label><input id="am" type="number" inputmode="decimal" enterkeyhint="done"></div>
     </div>
+    <div class="box bnote">手機橫放版面分左右</div>
   </div>
   <div class="errmsg" id="e1" hidden></div>
 </div>
@@ -339,6 +350,14 @@ body{touch-action:pan-x pan-y}
   <div class="tot"><span>系統</span><b><i id="o_tot2">–</i><u>密位</u></b></div>
 </div>
 
+<div class="card g">
+  <div class="r m"><span>橫向地面誤差（密位）</span><b id="o_mC">–</b></div>
+  <div class="r m"><span>縱向地面誤差（密位）</span><b id="o_mA">–</b></div>
+  <div class="r"><span>遠(+)／近(−) 呎</span><b id="o_along">–</b></div>
+  <div class="r"><span>右(+)／左(−) 呎</span><b id="o_cross">–</b></div>
+  <div class="r"><span>報靶方位（相對磁北）</span><b id="o_ang">–</b></div>
+  <div class="r"><span>相對航向角度</span><b id="o_brg">–</b></div>
+</div>
 </div>
 <div class="right">
 <div class="card plotcard">
@@ -349,15 +368,6 @@ body{touch-action:pan-x pan-y}
 </div>
 
 </div>
-</div>
-
-<div class="card g">
-  <div class="r m"><span>橫向地面誤差（密位）</span><b id="o_mC">–</b></div>
-  <div class="r m"><span>縱向地面誤差（密位）</span><b id="o_mA">–</b></div>
-  <div class="r"><span>遠(+)／近(−) 呎</span><b id="o_along">–</b></div>
-  <div class="r"><span>右(+)／左(−) 呎</span><b id="o_cross">–</b></div>
-  <div class="r"><span>報靶方位（相對磁北）</span><b id="o_ang">–</b></div>
-  <div class="r"><span>相對航向角度</span><b id="o_brg">–</b></div>
 </div>
 
 <div class="foot">
@@ -397,6 +407,7 @@ body{touch-action:pan-x pan-y}
       <div><label>點鐘（航向12點）</label><input id="ah2" type="text" maxlength="4" inputmode="numeric" enterkeyhint="next"></div>
       <div><label>偏差 密位</label><input id="am2" type="number" inputmode="decimal" enterkeyhint="done"></div>
     </div>
+    <div class="box bnote">手機橫放版面分左右</div>
   </div>
   <div class="errmsg" id="e2" hidden></div>
 </div>
@@ -412,6 +423,12 @@ body{touch-action:pan-x pan-y}
     </div>
   </div>
 </div>
+<div class="card g">
+  <div class="r m"><span>沿航向規格範圍（呎）</span><b id="b_fwd">–</b></div>
+  <div class="r m"><span>橫向規格範圍（呎）</span><b id="b_lat">–</b></div>
+  <div class="r"><span>報靶相對航向角度</span><b id="b_rel">–</b></div>
+  <div class="r"><span>瞄準點距目標（呎）</span><b id="b_aim">–</b></div>
+</div>
 </div>
 <div class="right">
 <div class="card plotcard">
@@ -423,13 +440,6 @@ body{touch-action:pan-x pan-y}
 </div>
 </div>
 
-<div class="card g">
-  <div class="r m"><span>沿航向規格範圍（呎）</span><b id="b_fwd">–</b></div>
-  <div class="r m"><span>橫向規格範圍（呎）</span><b id="b_lat">–</b></div>
-  <div class="r"><span>報靶相對航向角度</span><b id="b_rel">–</b></div>
-  <div class="r"><span>瞄準點距目標（呎）</span><b id="b_aim">–</b></div>
-</div>
-
 <div class="foot">
   <details><summary>算法說明</summary>
   此處同樣用「視線投影法」：誤差規格值（密位）是視線投影後的徑向密位誤差，換算成地面呎數。<br>
@@ -438,13 +448,13 @@ body{touch-action:pan-x pan-y}
   沿航向（θ＝0°、180°）＝規格值×斜距÷1000÷(投彈高度÷斜距)；橫向（θ＝90°、270°）＝規格值×斜距÷1000。<br>
   <b>誤差規格值（呎，距靶心）</b>：由報靶點鐘與規格值（密位）算出，是報靶方向的規格邊界（紅點）距三環靶靶心的呎數；靶心選「瞄準點」時，改為距瞄準點。圖上紅點旁標示的就是這個呎數。<b>地面徑向誤差（距瞄準點）</b>則一律從瞄準點量起。<br>
   <b>三環靶</b>以磁北朝上、東在右；規格範圍的中心是瞄準點（由瞄準點點鐘與偏離密位換算，換算方式同「彈著誤差」頁）。<br>
-  藍色曲線是各方向的規格邊界；圓點與數字是<b>航向</b>各點鐘（航向＝12），把各點鐘的規格值連成封閉線；紅線從三環靶靶心畫到報靶點鐘方向的規格邊界（紅點）。半徑75、150、300呎。<br>
+  藍色曲線是各方向的規格邊界；圓點與數字是<b>航向</b>各點鐘（航向＝12），把各點鐘的規格值連成封閉線；紅線從X點鐘規格邊界（紅點）畫到靶心，X＝規格值換算區輸入的點鐘。半徑75、150、300呎。<br>
   1浬＝6076.12呎。點鐘輸入：1030＝10點30分。需填斜距、投彈高度與規格值。</details>
 </div>
 </div>
 
 <script>
-const VERSION="v1.41";
+const VERSION="v1.42";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -463,6 +473,9 @@ const parseClk=t=>{const d=String(t).replace(/\D/g,"");if(!d)return null;
   else return null;
   if(h<1||h>12||m>59)return null;
   return (h%12)*30+m*0.5};
+/* 點鐘文字：角度 → 「X點鐘」（有分鐘時為 X:MM點鐘） */
+function clkLabel(a){if(a===null)return"";const h=Math.floor(a/30)||12,m=Math.round((a%30)*2);
+  return h+(m?":"+String(m).padStart(2,"0"):"")+"點鐘"}
 /* 讀取點鐘欄位；有填但不合規則時標紅框並視為未輸入 */
 function ck(id){const el=$(id),v=parseClk(el.value);
   el.classList.toggle('bad',el.value.trim()!==""&&v===null);return v}
@@ -614,7 +627,7 @@ function calc2(){
     $('b_rel').textContent=rel.toFixed(1)+"°";
   }else{["b_ft","b_out","b_rel"].forEach(i=>$(i).textContent="–")}
   plot2({pts,hours,sel,aim:toNE(aimF)});
-  $('ptxt2').innerHTML=`規格範圍：沿航向 ±<b>${(E/s).toFixed(0)}</b> 呎、橫向 ±<b>${E.toFixed(0)}</b> 呎　<span style="color:var(--ac)">數字＝航向點鐘</span>`+(sel?`　<span style="color:var(--rd)">紅線＝靶心至報靶方向邊界</span>`:"");
+  $('ptxt2').innerHTML=`規格範圍：沿航向 ±<b>${(E/s).toFixed(0)}</b> 呎、橫向 ±<b>${E.toFixed(0)}</b> 呎　<span style="color:var(--ac)">數字＝航向點鐘</span>`+(sel?`　<span style="color:var(--rd)">紅線＝${clkLabel(ang)}規格邊界至靶心</span>`:"");
 }
 const ORDER2=["hdg2","rng2","alt2","spec","ah2","am2","hc2","ctr2"];
 ORDER2.forEach((id,i)=>{$(id).tabIndex=i+1});
