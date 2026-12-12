@@ -311,6 +311,19 @@ body{touch-action:pan-x pan-y}
   .left{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .left::-webkit-scrollbar{display:none}
 }
+/* v1.44 規格值框、符規／不符規、顯示規格範圍 */
+.box.b5{flex:0 0 56%}
+.box label.chk{display:flex;align-items:center;gap:8px;font-size:19px;color:var(--tx);white-space:nowrap;margin-top:6px}
+.box .chk input{width:28px;height:28px;padding:0;margin:0;flex:0 0 auto}
+.chip{display:block;font-style:normal;font-size:15px;font-weight:700;border-radius:6px;padding:0 8px;margin-top:2px;width:max-content}
+.chip:empty{display:none}
+.chip.pass{background:#34c759;color:#fff}
+.chip.fail{background:var(--rd);color:#fff}
+@media (orientation:landscape){
+  .box label.chk{font-size:13px;margin-top:2px}
+  .box .chk input{width:20px;height:20px}
+  .chip{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -338,6 +351,10 @@ body{touch-action:pan-x pan-y}
       <div><label>點鐘（航向12點）</label><input id="ah" type="text" maxlength="4" inputmode="numeric" enterkeyhint="next"></div>
       <div><label>偏差 密位</label><input id="am" type="number" inputmode="decimal" enterkeyhint="done"></div>
     </div>
+    <div class="box b5"><div class="h">規格值</div>
+      <div><label>規格值（密位）</label><input id="spec1" type="number" inputmode="decimal" enterkeyhint="done"></div>
+      <label class="chk"><input type="checkbox" id="showenv" tabindex="-1"><span>顯示規格範圍</span></label>
+    </div>
     <div class="box bnote">手機橫放版面分左右</div>
   </div>
   <div class="errmsg" id="e1" hidden></div>
@@ -346,8 +363,8 @@ body{touch-action:pan-x pan-y}
 
 <div class="card">
   <div class="ttl">相對航向之彈著誤差</div>
-  <div class="tot"><span>系統＋人為</span><b><i id="o_tot">–</i><u>密位</u></b></div>
-  <div class="tot"><span>系統</span><b><i id="o_tot2">–</i><u>密位</u></b></div>
+  <div class="tot"><span>系統＋人為<em class="chip" id="o_ok1"></em></span><b><i id="o_tot">–</i><u>密位</u></b></div>
+  <div class="tot"><span>系統<em class="chip" id="o_ok2"></em></span><b><i id="o_tot2">–</i><u>密位</u></b></div>
 </div>
 
 <div class="card g">
@@ -379,6 +396,8 @@ body{touch-action:pan-x pan-y}
   橫向地面誤差＝|橫向|÷斜距×1000；縱向地面誤差＝|縱向×(投彈高度÷斜距)|÷斜距×1000（單位：密位）。<br>
   系統＋人為（徑向密位誤差）＝√(橫向地面誤差²＋縱向地面誤差²)。<br>
   系統（排除人為瞄準偏差）：瞄準點偏離密位與「系統＋人為」同一單位（視線投影後的徑向密位），方向為瞄準點點鐘（航向12點）。換算成呎：偏離呎數＝密位×斜距÷1000÷√((投彈高度÷斜距×cosθ)²＋sin²θ)（θ為瞄準點點鐘角）；報靶位置減去瞄準點位置後，同樣換算並開根號。未填視為0，需有斜距。<br>
+  <b>規格值（密位）</b>：與「系統＋人為」「系統」各自比較，不大於規格值為「符規」，大於為「不符規」（以畫面顯示的兩位小數比較）。<br>
+  勾選<b>「顯示規格範圍」</b>：三環靶上出現以瞄準點為中心、各點鐘規格值連成的藍色封閉線。靶心選「目標」時，藍線上的點鐘數字是該點相對靶心的<b>磁北</b>點鐘（磁北＝12，不足整點以 時:分 表示）；靶心選「瞄準點」時是<b>航向</b>點鐘（航向＝12）。需航向、投彈高度、斜距、規格值。<br>
   <b>三環靶</b>以磁北為12點（磁北朝上、東在右）：報靶點依報靶點鐘畫出，瞄準點由航向轉成磁北方位後畫出。半徑75、150、300呎。<br>
   1浬＝6076.12呎。未填斜距或投彈高度則不顯示密位。</details>
   </div>
@@ -426,7 +445,7 @@ body{touch-action:pan-x pan-y}
 <div class="card g">
   <div class="r m"><span>沿航向規格範圍（呎）</span><b id="b_fwd">–</b></div>
   <div class="r m"><span>橫向規格範圍（呎）</span><b id="b_lat">–</b></div>
-  <div class="r"><span>報靶相對航向角度</span><b id="b_rel">–</b></div>
+  <div class="r"><span id="b_relL">點鐘相對航向角度</span><b id="b_rel">–</b></div>
   <div class="r"><span>瞄準點距目標（呎）</span><b id="b_aim">–</b></div>
 </div>
 </div>
@@ -448,13 +467,13 @@ body{touch-action:pan-x pan-y}
   沿航向（θ＝0°、180°）＝規格值×斜距÷1000÷(投彈高度÷斜距)；橫向（θ＝90°、270°）＝規格值×斜距÷1000。<br>
   <b>誤差規格值（呎，距靶心）</b>：由報靶點鐘與規格值（密位）算出，是報靶方向的規格邊界（紅點）距三環靶靶心的呎數；靶心選「瞄準點」時，改為距瞄準點。圖上紅點旁標示的就是這個呎數。<b>地面徑向誤差（距瞄準點）</b>則一律從瞄準點量起。<br>
   <b>三環靶</b>以磁北朝上、東在右；規格範圍的中心是瞄準點（由瞄準點點鐘與偏離密位換算，換算方式同「彈著誤差」頁）。<br>
-  藍色曲線是各方向的規格邊界；圓點與數字是<b>航向</b>各點鐘（航向＝12），把各點鐘的規格值連成封閉線；紅線從X點鐘規格邊界（紅點）畫到靶心，X＝規格值換算區輸入的點鐘。半徑75、150、300呎。<br>
+  藍色曲線是各方向的規格邊界；圓點與數字是各點鐘的規格值連成的封閉線：靶心選「目標」時，數字是該點相對靶心的<b>磁北</b>點鐘（磁北＝12，不足整點以 時:分 表示）；靶心選「瞄準點」時，數字是<b>航向</b>點鐘（航向＝12）；紅線從X點鐘規格邊界（紅點）畫到靶心，X＝規格值換算區輸入的點鐘。半徑75、150、300呎。<br>
   1浬＝6076.12呎。點鐘輸入：1030＝10點30分。需填斜距、投彈高度與規格值。</details>
 </div>
 </div>
 
 <script>
-const VERSION="v1.42";
+const VERSION="v1.44";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -481,12 +500,42 @@ function ck(id){const el=$(id),v=parseClk(el.value);
   el.classList.toggle('bad',el.value.trim()!==""&&v===null);return v}
 
 /* 磁北朝上：n=向北、e=向東（呎） */
-function plot(imp,aim,center){
-  const blank=!imp; if(blank){imp={n:0,e:0};aim={n:0,e:0}}
+/* 磁北點鐘文字：方位角 → H 或 H:MM */
+const nclkBearing=b=>{let mm=Math.round(((b%360+360)%360)*2)%720;const h=Math.floor(mm/60)||12,m=mm%60;return m?h+":"+String(m).padStart(2,"0"):String(h)};
+/* 規格範圍（以瞄準點為中心，沿航向拉長）：回傳磁北座標的 72 點與 12 個點鐘 */
+function buildEnv(hdg,alt,rng,spec,aang,am,mode){
+  if(!(rng>0&&alt>0&&spec>0)||isNaN(hdg))return null;
+  const s=Math.min(1,alt/rng),E=spec*rng/1000;
+  const Lg=th=>E/Math.hypot(s*Math.cos(th),Math.sin(th));
+  const ar=aang===null?0:aang*D,kk=Math.hypot(s*Math.cos(ar),Math.sin(ar));
+  const La=(aang!==null&&kk>0)?am*rng/1000/kk:0;
+  const aimF={a:La*Math.cos(ar),c:La*Math.sin(ar)};
+  const h=hdg*D,toNE=v=>({n:v.a*Math.cos(h)-v.c*Math.sin(h),e:v.a*Math.sin(h)+v.c*Math.cos(h)});
+  const at=th=>{const L=Lg(th);return{a:aimF.a+L*Math.cos(th),c:aimF.c+L*Math.sin(th)}};
+  const pts=[];for(let i=0;i<72;i++)pts.push(toNE(at(i*5*D)));
+  const hours=[];for(let k=0;k<12;k++){const P=toNE(at(k*30*D));
+    hours.push({n:mode==="a"?(k===0?12:k):nclkBearing(Math.atan2(P.e,P.n)/D),p:P})}
+  return{pts,hours,hf:mode==="a"?16:13,aim:toNE(aimF)};
+}
+function drawEnv(env,o,k,A){
+  const sh=p=>({n:p.n-o.n,e:p.e-o.e}),px=p=>150+p.e*k,py=p=>150-p.n*k;
+  let s=`<path d="M${env.pts.map(sh).map(p=>px(p).toFixed(1)+" "+py(p).toFixed(1)).join("L")}Z" fill="var(--ac)" fill-opacity="0.10" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  env.hours.forEach(h=>{const p=sh(h.p),dx=px(p)-px(A),dy=py(p)-py(A),m=Math.hypot(dx,dy)||1;
+    s+=`<circle cx="${px(p)}" cy="${py(p)}" r="3" fill="var(--ac)"/>`;
+    s+=`<text x="${px(p)+dx/m*9}" y="${py(p)+dy/m*9+4}" font-size="${env.hf}" text-anchor="middle" fill="var(--ac)" stroke="var(--card)" stroke-width="2.5" paint-order="stroke">${h.n}</text>`});
+  return s}
+/* 符規／不符規 */
+function chip(id,val,spec){const el=$(id);
+  if(!(spec>0)||val===null||isNaN(val)){el.textContent="";el.className="chip";return}
+  const pass=Math.round(val*100)/100<=spec;el.textContent=pass?"符規":"不符規";el.className="chip "+(pass?"pass":"fail")}
+
+function plot(imp,aim,center,env){
+  const blank=!imp; if(blank){imp={n:0,e:0};aim=env?env.aim:{n:0,e:0}}
   const o=center==="a"?aim:{n:0,e:0};
   const I={n:imp.n-o.n,e:imp.e-o.e}, A={n:aim.n-o.n,e:aim.e-o.e};
   const rI=Math.hypot(I.n,I.e), rA=Math.hypot(A.n,A.e);
-  const R=Math.max(300,Math.max(rI,rA)*1.12), k=141/R;
+  const envD=env?Math.max(...env.pts.map(p=>Math.hypot(p.n-o.n,p.e-o.e))):0;
+  const R=Math.max(300,Math.max(rI,rA,envD)*1.12), k=141/R;
   let s=`<line x1="8" y1="150" x2="292" y2="150" stroke="var(--ln)"/><line x1="150" y1="8" x2="150" y2="292" stroke="var(--ln)"/>`;
   RINGS.forEach(r=>{
     s+=`<circle cx="150" cy="150" r="${r*k}" fill="none" stroke="var(--sub)" stroke-width="1.5"/>`;
@@ -494,6 +543,7 @@ function plot(imp,aim,center){
   });
   s+=`<text x="150" y="22" font-size="17" text-anchor="middle" fill="var(--tx)">▲ 磁北 12</text>`;
   const px=p=>150+p.e*k, py=p=>150-p.n*k;
+  if(env)s+=drawEnv(env,o,k,A);
   if(center==="t"&&rA>0.01)
     {s+=`<path d="M${px(A)-6} ${py(A)}h12M${px(A)} ${py(A)-6}v12" stroke="var(--ac)" stroke-width="3"/>`;
     const left=px(A)>200, ty=py(A)<30?py(A)+20:py(A)-9;
@@ -502,20 +552,23 @@ function plot(imp,aim,center){
   $('plot').innerHTML=s;
   const ring=rI<=75?"第一圈內":rI<=150?"第二圈內":rI<=300?"第三圈內":"三環外";
   $('ptxt').innerHTML=`距${center==="a"?"瞄準點":"目標"} <b>${rI.toFixed(1)}</b> 呎，${ring}`+
-    (center==="t"&&rA>0.01?`　<span style="color:var(--ac)">✚瞄準點（距靶心 ${rA.toFixed(1)} 呎）</span>`:"")+`　<span style="color:var(--rd)">●報靶</span>`;
+    (center==="t"&&rA>0.01?`　<span style="color:var(--ac)">✚瞄準點（距靶心 ${rA.toFixed(1)} 呎）</span>`:"")+`　<span style="color:var(--rd)">●報靶</span>`+(env?`　<span style="color:var(--ac)">藍線＝規格範圍，數字＝${center==="a"?"航向":"磁北"}點鐘</span>`:"");
 }
 
 function calc(){
   const hdg=hv('hdg'), alt=parseFloat($('alt').value),
         d=parseFloat($('dist').value), rngIn=parseFloat($('rng').value),
         am=parseFloat($('am').value)||0, aang=ck('ah'),
-        ang=ck('hc');
+        ang=ck('hc'), spec1=parseFloat($('spec1').value), showEnv=$('showenv').checked;
   const rng=$('ru').value==="nm"?rngIn*NM:rngIn;
+  const env=showEnv?buildEnv(hdg,alt,rng,spec1,aang,am,$('ctr').value):null;
+  const envHint=()=>{if(showEnv&&!env)$('ptxt').innerHTML+='<br>顯示規格範圍需要：航向、投彈高度、斜距、規格值（密位）'};
   $('o_ang').textContent=ang===null?"–":ang.toFixed(1)+"°";
   const ids=["o_tot","o_tot2","o_along","o_cross","o_brg","o_mA","o_mC"];
   if(isNaN(d)||isNaN(hdg)||ang===null){
-    ids.forEach(i=>$(i).textContent="–");document.querySelectorAll('#v1 .tot u').forEach(u=>u.style.display='');plot(null,null,$('ctr').value);
-    $('ptxt').textContent="請輸入航向、報靶點鐘與距離";return}
+    ids.forEach(i=>$(i).textContent="–");document.querySelectorAll('#v1 .tot u').forEach(u=>u.style.display='');plot(null,null,$('ctr').value,env);
+    chip('o_ok1',null);chip('o_ok2',null);
+    $('ptxt').textContent="請輸入航向、報靶點鐘與距離";envHint();return}
   const rel=(((ang-hdg)%360)+360)%360, r=rel*D;
   const imp={a:d*Math.cos(r), c:d*Math.sin(r)};
   $('o_along').textContent=f(imp.a);
@@ -534,13 +587,15 @@ function calc(){
     $('o_tot').textContent=Math.hypot(mA,mC).toFixed(2);
     const sA=(imp.a-aimF.a)*s/rng*1000, sC=(imp.c-aimF.c)/rng*1000;
     $('o_tot2').textContent=Math.hypot(sA,sC).toFixed(2);
-  }else{["o_mA","o_mC","o_tot","o_tot2"].forEach(i=>$(i).textContent=rng>0?"需高度":"需斜距、高度")}
+    chip('o_ok1',Math.hypot(mA,mC),spec1);chip('o_ok2',Math.hypot(sA,sC),spec1);
+  }else{chip('o_ok1',null);chip('o_ok2',null);["o_mA","o_mC","o_tot","o_tot2"].forEach(i=>$(i).textContent=rng>0?"需高度":"需斜距、高度")}
   /* 航向座標 → 磁北座標 */
   const h=hdg*D, toNE=v=>({n:v.a*Math.cos(h)-v.c*Math.sin(h), e:v.a*Math.sin(h)+v.c*Math.cos(h)});
-  plot({n:d*Math.cos(ang*D), e:d*Math.sin(ang*D)}, toNE(aimF), $('ctr').value);
+  plot({n:d*Math.cos(ang*D), e:d*Math.sin(ang*D)}, toNE(aimF), $('ctr').value, env);
+  envHint();
 }
 
-const ORDER=["hdg","rng","alt","hc","dist","ah","am","ctr"];
+const ORDER=["hdg","rng","alt","hc","dist","ah","am","spec1","ctr"];
 ORDER.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
   if(e.key!=="Enter")return;
   e.preventDefault();
@@ -551,7 +606,7 @@ ORDER.forEach((id,i)=>$(id).addEventListener('keydown',e=>{
 ORDER.forEach((id,i)=>{$(id).tabIndex=i+1});
 document.querySelectorAll('.seg button').forEach(b=>{b.tabIndex=-1});
 document.querySelectorAll('#v1 input,#v1 select').forEach(e=>e.addEventListener('input',calc));
-$('clr').onclick=()=>{document.querySelectorAll('#v1 input').forEach(i=>i.value="");document.querySelectorAll('#v1 .strip').forEach(g=>g.scrollLeft=0);calc();hints('v1','e1');$('hdg').focus()};
+$('clr').onclick=()=>{document.querySelectorAll('#v1 input').forEach(i=>{if(i.type==='checkbox')i.checked=false;else i.value=""});document.querySelectorAll('#v1 .strip').forEach(g=>g.scrollLeft=0);calc();hints('v1','e1');$('hdg').focus()};
 calc();
 
 /* ================= 規格換算頁 ================= */
@@ -578,7 +633,7 @@ function plot2(d){
   d.hours.forEach(h=>{
     const p=sh(h.p), dx=px(p)-px(A), dy=py(p)-py(A), m=Math.hypot(dx,dy)||1;
     s+=`<circle cx="${px(p)}" cy="${py(p)}" r="3" fill="var(--ac)"/>`;
-    s+=`<text x="${px(p)+dx/m*9}" y="${py(p)+dy/m*9+4}" font-size="16" text-anchor="middle" fill="var(--ac)" stroke="var(--card)" stroke-width="2.5" paint-order="stroke">${h.n}</text>`;
+    s+=`<text x="${px(p)+dx/m*9}" y="${py(p)+dy/m*9+4}" font-size="${d.hf||16}" text-anchor="middle" fill="var(--ac)" stroke="var(--card)" stroke-width="2.5" paint-order="stroke">${h.n}</text>`;
   });
   if(d.sel){
     const q=sh(d.sel.p);
@@ -600,6 +655,7 @@ function calc2(){
   const hdg=hv('hdg2'), alt=num('alt2'), rngIn=num('rng2'), spec=num('spec'),
         am=parseFloat($('am2').value)||0, aang=ck('ah2'), ang=ck('hc2');
   const rng=$('ru2').value==="nm"?rngIn*NM:rngIn;
+  $('b_relL').textContent=(ang===null?"":clkLabel(ang))+"相對航向角度";
   const outs=["b_ft","b_out","b_fwd","b_lat","b_rel","b_aim"];
   if(!(rng>0&&alt>0&&spec>0)||isNaN(hdg)){
     outs.forEach(i=>$(i).textContent="–");plot2(null);
@@ -616,7 +672,10 @@ function calc2(){
   const at=th=>{const L=Lg(th);return {a:aimF.a+L*Math.cos(th),c:aimF.c+L*Math.sin(th)}};
   $('b_aim').textContent=Math.hypot(aimF.a,aimF.c).toFixed(1);
   const pts=[];for(let i=0;i<72;i++)pts.push(toNE(at(i*5*D)));
-  const hours=[];for(let k=0;k<12;k++)hours.push({n:k===0?12:k,p:toNE(at(k*30*D))});
+  const ctrMode=$('ctr2').value;
+  /* 靶心＝目標：標示該點相對靶心的「磁北點鐘」；靶心＝瞄準點：標示「航向點鐘」 */
+  const nclk=P=>{let mm=Math.round(((Math.atan2(P.e,P.n)/D+360)%360)*2)%720;const h=Math.floor(mm/60)||12,m=mm%60;return m?h+":"+String(m).padStart(2,"0"):String(h)};
+  const hours=[];for(let k=0;k<12;k++){const P=toNE(at(k*30*D));hours.push({n:ctrMode==="a"?(k===0?12:k):nclk(P),p:P})}
   let sel=null;
   if(ang!==null){
     const rel=(((ang-hdg)%360)+360)%360, th=rel*D, L=Lg(th), q=at(th);
@@ -626,8 +685,8 @@ function calc2(){
     $('b_out').textContent=L.toFixed(1);
     $('b_rel').textContent=rel.toFixed(1)+"°";
   }else{["b_ft","b_out","b_rel"].forEach(i=>$(i).textContent="–")}
-  plot2({pts,hours,sel,aim:toNE(aimF)});
-  $('ptxt2').innerHTML=`規格範圍：沿航向 ±<b>${(E/s).toFixed(0)}</b> 呎、橫向 ±<b>${E.toFixed(0)}</b> 呎　<span style="color:var(--ac)">數字＝航向點鐘</span>`+(sel?`　<span style="color:var(--rd)">紅線＝${clkLabel(ang)}規格邊界至靶心</span>`:"");
+  plot2({pts,hours,sel,aim:toNE(aimF),hf:ctrMode==='a'?16:13});
+  $('ptxt2').innerHTML=`規格範圍：沿航向 ±<b>${(E/s).toFixed(0)}</b> 呎、橫向 ±<b>${E.toFixed(0)}</b> 呎　<span style="color:var(--ac)">數字＝${ctrMode==="a"?"航向":"磁北"}點鐘</span>`+(sel?`　<span style="color:var(--rd)">紅線＝${clkLabel(ang)}規格邊界至靶心</span>`:"");
 }
 const ORDER2=["hdg2","rng2","alt2","spec","ah2","am2","hc2","ctr2"];
 ORDER2.forEach((id,i)=>{$(id).tabIndex=i+1});
