@@ -360,6 +360,26 @@ body{touch-action:pan-x pan-y}
   .rbox{padding:5px}
   .card.rs .rbox .ttl{font-size:15px;margin:0 0 2px}
 }
+/* v1.50 結果區高度固定：符規標籤出現／消失時版面不再跳動；規格值換算區字體與欄寬調整 */
+.rbox.r1 .tot{min-height:52px;align-items:center}
+.rbox.r1 .tot span{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:48px}
+.rbox.r1 .tot span em.chip{margin:0}
+.card.rs .rbox.r2 .cv{grid-template-columns:40% 1fr;align-items:center;min-height:100px}
+.card.rs .rbox.r2 .clk label{font-size:15px;line-height:1.2;white-space:normal;margin-bottom:3px}
+.card.rs .rbox.r2 .clk input{font-size:28px;padding:6px 8px}
+.card.rs .rbox.r2 .tot{min-height:50px;align-items:center}
+#v1 .rbox.r2 .tot span{font-size:19px;white-space:nowrap}
+#v1 .rbox.r2 .tot b{font-size:34px;white-space:nowrap}
+@media (orientation:landscape){
+  .rbox.r1 .tot{min-height:40px}
+  .rbox.r1 .tot span{min-height:36px}
+  .card.rs .rbox.r2 .cv{min-height:80px}
+  .card.rs .rbox.r2 .clk label{font-size:12px}
+  .card.rs .rbox.r2 .clk input{font-size:21px;padding:3px 6px}
+  .card.rs .rbox.r2 .tot{min-height:38px}
+  #v1 .rbox.r2 .tot span{font-size:15px}
+  #v1 .rbox.r2 .tot b{font-size:26px}
+}
 </style>
 </head>
 <body>
@@ -407,7 +427,7 @@ body{touch-action:pan-x pan-y}
     <div class="rbox r2">
       <div class="ttl">規格值換算：密位→呎</div>
       <div class="cv">
-        <div class="clk"><label>點鐘（磁北12點）</label><input id="hc3" type="text" maxlength="4" inputmode="numeric" enterkeyhint="done"></div>
+        <div class="clk"><label>點鐘<br>（磁北12點）</label><input id="hc3" type="text" maxlength="4" inputmode="numeric" enterkeyhint="done"></div>
         <div class="outs">
           <div class="tot"><span>距靶心</span><b><i id="b3_ft">–</i><u>呎</u></b></div>
           <div class="tot"><span>距瞄準點</span><b><i id="b3_out">–</i><u>呎</u></b></div>
@@ -455,7 +475,7 @@ body{touch-action:pan-x pan-y}
 </div>
 
 <script>
-const VERSION="v1.49";
+const VERSION="v1.50";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
