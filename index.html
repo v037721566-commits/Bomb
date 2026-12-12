@@ -154,7 +154,7 @@ summary{font-size:24px}
   .plotbar select{font-size:18px}
   .r b{font-size:18px}.r.m b{font-size:20px}.r span{font-size:13px}
 }
-/* v1.28 輸入區：第一列四格固定，下方兩組（報靶／瞄準點）左右滑動，各組上下排列 */
+/* v1.28 輸入區：第一列四格固定，下方兩組（彈著／瞄準點）左右滑動，各組上下排列 */
 .tabs{flex-wrap:nowrap}
 header{flex-wrap:nowrap}
 .tabs .tab{font-size:18px;padding:6px 10px;white-space:nowrap}
@@ -184,7 +184,7 @@ header{flex-wrap:nowrap}
   .page input{font-size:22px;padding:3px 6px}
   .dots{margin-top:3px;font-size:11px}
 }
-/* v1.29 輸入區：第一頁「投彈」2×2；第二頁「報靶｜瞄準」兩欄，各欄上下排列 */
+/* v1.29 輸入區：第一頁「投彈」2×2；第二頁「彈著｜瞄準」兩欄，各欄上下排列 */
 .page{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;align-content:start;min-width:0}
 .page .h{font-size:20px;font-weight:700;line-height:1.2}
 .page .h.full{grid-column:1/-1}
@@ -200,7 +200,7 @@ header{flex-wrap:nowrap}
   .page input{font-size:21px;padding:3px 6px}
   .page select{font-size:19px;padding:3px 4px;height:auto}
 }
-/* v1.30 依手繪圖：投彈 2×2 固定；報靶｜瞄準 兩欄（各欄上下排列），放不下時左右滑動 */
+/* v1.30 依手繪圖：投彈 2×2 固定；彈著｜瞄準 兩欄（各欄上下排列），放不下時左右滑動 */
 .card.inp{display:block;overflow:hidden}
 .card.inp .h{font-size:20px;font-weight:700;line-height:1.2;margin-bottom:2px}
 .g22{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
@@ -223,7 +223,7 @@ header{flex-wrap:nowrap}
   .card.inp input{font-size:21px;padding:3px 6px}
   .card.inp select{font-size:19px;padding:3px 4px;height:auto}
 }
-/* v1.31 同一位置左右滑動：投彈（整頁）→ 報靶 ｜ 瞄準（各約半頁，瞄準露出一截） */
+/* v1.31 同一位置左右滑動：投彈（整頁）→ 彈著 ｜ 瞄準（各約半頁，瞄準露出一截） */
 .card.inp{display:block;overflow:hidden;padding:8px}
 .strip{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
 .strip::-webkit-scrollbar{display:none}
@@ -255,7 +255,7 @@ input.bad{border-color:var(--rd);color:var(--rd)}
   .seg{height:34px}
   .seg button{font-size:19px}
 }
-/* v1.34 規則提醒、報靶框露出一截 */
+/* v1.34 規則提醒、彈著框露出一截 */
 .box.b1{flex:0 0 86%}
 .errmsg{margin-top:6px;font-size:14px;line-height:1.4;color:var(--rd)}
 .errmsg[hidden]{display:none}
@@ -351,6 +351,15 @@ body{touch-action:pan-x pan-y}
   .hd{font-size:16px}
   .left>*{flex-shrink:0}
 }
+/* v1.49 結果區比照輸入區加框線、標題字體統一 */
+.card.rs{padding:8px}
+.rbox{border:1.5px solid var(--ln);border-radius:12px;padding:8px}
+.card.rs .rbox .ttl{font-size:20px;font-weight:700;line-height:1.2;color:var(--tx);margin:0 0 4px}
+@media (orientation:landscape){
+  .card.rs{padding:5px}
+  .rbox{padding:5px}
+  .card.rs .rbox .ttl{font-size:15px;margin:0 0 2px}
+}
 </style>
 </head>
 <body>
@@ -370,7 +379,7 @@ body{touch-action:pan-x pan-y}
         <div><label>斜距單位</label><select id="ru" hidden><option value="ft">呎</option><option value="nm">浬</option></select><div class="seg" data-for="ru"><button type="button" data-v="ft" class="on">呎</button><button type="button" data-v="nm">浬</button></div></div>
       </div>
     </div>
-    <div class="box b2"><div class="h">報靶</div>
+    <div class="box b2"><div class="h">彈著</div>
       <div><label>點鐘（磁北12點）</label><input id="hc" type="text" maxlength="4" inputmode="numeric" enterkeyhint="next"></div>
       <div><label>距離（呎）</label><input id="dist" type="number" inputmode="decimal" enterkeyhint="next"></div>
     </div>
@@ -413,7 +422,7 @@ body{touch-action:pan-x pan-y}
   <div class="r m"><span>縱向地面誤差（密位）</span><b id="o_mA">–</b></div>
   <div class="r"><span>遠(+)／近(−) 呎</span><b id="o_along">–</b></div>
   <div class="r"><span>右(+)／左(−) 呎</span><b id="o_cross">–</b></div>
-  <div class="r"><span>報靶方位（相對磁北）</span><b id="o_ang">–</b></div>
+  <div class="r"><span>彈著方位（相對磁北）</span><b id="o_ang">–</b></div>
   <div class="r"><span>相對航向角度</span><b id="o_brg">–</b></div>
 </div>
 </div>
@@ -432,21 +441,21 @@ body{touch-action:pan-x pan-y}
   <details><summary>算法說明</summary>
   此處是用「視線投影法」算出橫向地面誤差、縱向地面誤差及徑向密位誤差。<br>
   <b>點鐘輸入</b>：1030＝10點30分，角度＝時×30°＋分×0.5°（順時針）。<br>
-  <b>報靶點鐘</b>以<b>磁北</b>為12點；<b>瞄準點點鐘</b>以<b>航向</b>為12點。<br>
-  <b>彈著誤差以航向為12點計算</b>：報靶相對角＝報靶方位−航向；橫向＝報靶距離×sin(相對角)，縱向＝報靶距離×cos(相對角)。<br>
+  <b>彈著點鐘</b>以<b>磁北</b>為12點；<b>瞄準點點鐘</b>以<b>航向</b>為12點。<br>
+  <b>彈著誤差以航向為12點計算</b>：彈著相對角＝彈著方位−航向；橫向＝彈著距離×sin(相對角)，縱向＝彈著距離×cos(相對角)。<br>
   橫向地面誤差＝|橫向|÷斜距×1000；縱向地面誤差＝|縱向×(投彈高度÷斜距)|÷斜距×1000（單位：密位）。<br>
   系統＋人為（徑向密位誤差）＝√(橫向地面誤差²＋縱向地面誤差²)。<br>
-  系統（排除人為瞄準偏差）：瞄準點偏離密位與「系統＋人為」同一單位（視線投影後的徑向密位），方向為瞄準點點鐘（航向12點）。換算成呎：偏離呎數＝密位×斜距÷1000÷√((投彈高度÷斜距×cosθ)²＋sin²θ)（θ為瞄準點點鐘角）；報靶位置減去瞄準點位置後，同樣換算並開根號。未填視為0，需有斜距。<br>
+  系統（排除人為瞄準偏差）：瞄準點偏離密位與「系統＋人為」同一單位（視線投影後的徑向密位），方向為瞄準點點鐘（航向12點）。換算成呎：偏離呎數＝密位×斜距÷1000÷√((投彈高度÷斜距×cosθ)²＋sin²θ)（θ為瞄準點點鐘角）；彈著位置減去瞄準點位置後，同樣換算並開根號。未填視為0，需有斜距。<br>
   <b>規格值（密位）</b>：與「系統＋人為」「系統」各自比較，不大於規格值為「符規」，大於為「不符規」（以畫面顯示的兩位小數比較）。<br>
   <b>規格值換算：密位→呎</b>（相對航向之彈著誤差向右滑）：輸入點鐘（磁北12點），算出該方向規格邊界距靶心、距瞄準點的呎數；勾選「顯示規格範圍」時，圖上會畫出紅線。<br>
-  勾選<b>「顯示規格範圍」</b>：三環靶上出現以瞄準點為中心、各點鐘規格值連成的藍色封閉線。藍線上的圓點與數字<b>一律以磁北為12點</b>：靶心選「目標」時，是從靶心起算的磁北整點方向與規格範圍的交點；靶心選「瞄準點」時，是從瞄準點起算的磁北整點方向與規格範圍的交點。需航向、投彈高度、斜距、規格值。<br>
-  <b>三環靶</b>以磁北為12點（磁北朝上、東在右）：報靶點依報靶點鐘畫出，瞄準點由航向轉成磁北方位後畫出。半徑75、150、300呎。<br>
+  勾選<b>「顯示規格範圍」</b>：三環靶上出現以瞄準點為中心、各點鐘規格值連成的藍色封閉線。規格範圍<b>一律用航向來算</b>：藍線上的圓點與數字是<b>航向整點</b>方向（航向＝12）從瞄準點起算的規格邊界，靶心選「目標」或「瞄準點」都相同；規格值（密位）依視線投影換成地面呎數，所以沿航向較長、橫向較短。需航向、投彈高度、斜距、規格值。<br>
+  <b>三環靶</b>以磁北為12點（磁北朝上、東在右）：彈著點依彈著點鐘畫出，瞄準點由航向轉成磁北方位後畫出。半徑75、150、300呎。<br>
   1浬＝6076.12呎。未填斜距或投彈高度則不顯示密位。</details>
   </div>
 </div>
 
 <script>
-const VERSION="v1.47";
+const VERSION="v1.49";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -485,19 +494,11 @@ function specGeom(hdg,alt,rng,spec,aang,am){
   const at=th=>{const L=Lg(th);return{a:aimF.a+L*Math.cos(th),c:aimF.c+L*Math.sin(th)}};
   return{s,E,Lg,aimF,toNE,at};
 }
-/* 藍線上的 12 個點鐘圓點（整點），數字一律以磁北為 12：
-   靶心＝瞄準點 → 從瞄準點起算的磁北 1～12 點方向；靶心＝目標 → 從靶心起算的磁北 1～12 點方向與規格範圍的交點 */
+/* 藍線上的 12 個點鐘圓點（整點）：規格範圍一律用航向來算，航向＝12 點，
+   圓點是從瞄準點起算、航向 1～12 點方向上的規格邊界（靶心選目標或瞄準點皆同） */
 function hourPoints(g,hdg,mode){
-  const out=[],h=hdg*D;
-  for(let k=0;k<12;k++){
-    /* 靶心＝瞄準點：從瞄準點起算的磁北 k 點方向（磁方位 k×30° 換成相對航向角 k×30°−航向） */
-    if(mode==="a"){out.push({n:k||12,p:g.toNE(g.at(k*30*D-h))});continue}
-    const phi=k*30*D-h,c=Math.cos(phi),sn=Math.sin(phi);
-    const qa=g.s*g.s*c*c+sn*sn,qb=g.s*g.s*g.aimF.a*c+g.aimF.c*sn,qc=g.s*g.s*g.aimF.a*g.aimF.a+g.aimF.c*g.aimF.c-g.E*g.E;
-    const disc=qb*qb-qa*qc;if(disc<0)continue;
-    const t=(qb+Math.sqrt(disc))/qa;if(t<=0)continue;
-    out.push({n:k||12,p:g.toNE({a:t*c,c:t*sn})});
-  }
+  const out=[];
+  for(let k=0;k<12;k++)out.push({n:k||12,p:g.toNE(g.at(k*30*D))});
   return out;
 }
 function buildEnv(g,hdg,mode,ang3){
@@ -553,7 +554,7 @@ function plot(imp,aim,center,env){
   $('plot').innerHTML=s;
   const ring=rI<=75?"第一圈內":rI<=150?"第二圈內":rI<=300?"第三圈內":"三環外";
   $('ptxt').innerHTML=`距${center==="a"?"瞄準點":"目標"} <b>${rI.toFixed(1)}</b> 呎，${ring}`+
-    (center==="t"&&rA>0.01?`　<span style="color:var(--ac)">✚瞄準點（距靶心 ${rA.toFixed(1)} 呎）</span>`:"")+`　<span style="color:var(--rd)">●報靶</span>`+(env?`　<span style="color:var(--ac)">藍線＝規格範圍，數字＝磁北點鐘</span>`:"");
+    (center==="t"&&rA>0.01?`　<span style="color:var(--ac)">✚瞄準點（距靶心 ${rA.toFixed(1)} 呎）</span>`:"")+`　<span style="color:var(--rd)">●彈著</span>`+(env?`　<span style="color:var(--ac)">藍線＝規格範圍，數字＝航向點鐘</span>`:"");
 }
 
 function calc(){
@@ -571,7 +572,7 @@ function calc(){
   if(isNaN(d)||isNaN(hdg)||ang===null){
     ids.forEach(i=>$(i).textContent="–");document.querySelectorAll('#v1 .r1 .tot u').forEach(u=>u.style.display='');plot(null,null,$('ctr').value,env);
     chip('o_ok1',null);chip('o_ok2',null);
-    $('ptxt').textContent="請輸入航向、報靶點鐘與距離";envHint();return}
+    $('ptxt').textContent="請輸入航向、彈著點鐘與距離";envHint();return}
   const rel=(((ang-hdg)%360)+360)%360, r=rel*D;
   const imp={a:d*Math.cos(r), c:d*Math.sin(r)};
   $('o_along').textContent=f(imp.a);
@@ -614,7 +615,7 @@ calc();
 
 
 /* 鍵盤上方 ▲▼ 若跳過了被橫向捲動遮住的欄位，就導回正確順序：
-   上半部（投彈／報靶／瞄準）跳完 → 下方區域 → 最後是三環靶靶心 */
+   上半部（投彈／彈著／瞄準）跳完 → 下方區域 → 最後是三環靶靶心 */
 let lastTouch=0;
 ["pointerdown","touchstart","mousedown"].forEach(t=>document.addEventListener(t,()=>{lastTouch=Date.now()},true));
 function guard(order){
@@ -637,7 +638,7 @@ guard(ORDER);
 /* 不符規則時提醒規則 */
 const RULES={
   hdg:["航向","須為 0～360（可輸入 1 位或 3 位數，如 1、001，可含小數）"],
-  hc:["報靶點鐘","1 位數＝1～9；2 位數＝01～12；4 位數＝前2碼點鐘(01～12)＋後2碼分鐘(00～59)；不可輸入 3 位數"],
+  hc:["彈著點鐘","1 位數＝1～9；2 位數＝01～12；4 位數＝前2碼點鐘(01～12)＋後2碼分鐘(00～59)；不可輸入 3 位數"],
   ah:["瞄準點點鐘","1 位數＝1～9；2 位數＝01～12；4 位數＝前2碼點鐘(01～12)＋後2碼分鐘(00～59)；不可輸入 3 位數"]};
 function hints(view,eid){
   const bad=[...document.querySelectorAll('#'+view+' input.bad')];
