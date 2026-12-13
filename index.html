@@ -383,6 +383,21 @@ body{touch-action:pan-x pan-y}
 /* v1.52 隱形的前後欄位，讓鍵盤上方 ▲▼ 隨時有目標可跳 */
 .sent{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;border:0;padding:0;margin:0;font-size:16px;pointer-events:none;background:transparent}
 #snext{top:4px}
+/* v1.53 規格值換算框：寬度隨內容撐開，數字不再超出框線 */
+.card.rs .rbox.r2{flex:0 0 auto;min-width:88%;width:max-content}
+.card.rs .rbox.r2 .cv{display:grid;grid-template-columns:112px auto;gap:12px;align-items:center;width:max-content}
+.card.rs .rbox.r2 .outs{min-width:0}
+.card.rs .rbox.r2 .tot{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+#v1 .rbox.r2 .tot span{white-space:nowrap}
+#v1 .rbox.r2 .tot b{white-space:nowrap;font-size:32px}
+#v1 .rbox.r2 .tot b u{font-size:16px;margin-left:3px}
+.card.rs .rbox.r2 .clk{width:112px}
+@media (orientation:landscape){
+  .card.rs .rbox.r2 .cv{grid-template-columns:96px auto;gap:8px}
+  .card.rs .rbox.r2 .clk{width:96px}
+  #v1 .rbox.r2 .tot b{font-size:26px}
+  #v1 .rbox.r2 .tot b u{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -480,7 +495,7 @@ body{touch-action:pan-x pan-y}
 
 <input id="snext" class="sent" type="text" inputmode="decimal" autocomplete="off" aria-hidden="true">
 <script>
-const VERSION="v1.52";
+const VERSION="v1.53";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
