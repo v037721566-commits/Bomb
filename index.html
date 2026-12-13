@@ -398,6 +398,7 @@ body{touch-action:pan-x pan-y}
   #v1 .rbox.r2 .tot b{font-size:26px}
   #v1 .rbox.r2 .tot b u{font-size:13px}
 }
+/* v1.54 靶圖放大時：線條粗細、文字與標記維持原本大小，只有圖形本身放大 */
 </style>
 </head>
 <body>
@@ -495,7 +496,7 @@ body{touch-action:pan-x pan-y}
 
 <input id="snext" class="sent" type="text" inputmode="decimal" autocomplete="off" aria-hidden="true">
 <script>
-const VERSION="v1.53";
+const VERSION="v1.54";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -559,11 +560,11 @@ function drawEnv(env,o,k,A){
   const sh=p=>({n:p.n-o.n,e:p.e-o.e}),px=p=>150+p.e*k,py=p=>150-p.n*k;
   let s=`<path d="M${env.pts.map(sh).map(p=>px(p).toFixed(1)+" "+py(p).toFixed(1)).join("L")}Z" fill="var(--ac)" fill-opacity="0.10" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/>`;
   env.hours.forEach(h=>{const p=sh(h.p),dx=px(p)-px(A),dy=py(p)-py(A),m=Math.hypot(dx,dy)||1;
-    s+=`<circle cx="${px(p)}" cy="${py(p)}" r="3" fill="var(--ac)"/>`;
+    s+=`<circle class="mk" data-c="${px(p)},${py(p)}" cx="${px(p)}" cy="${py(p)}" r="3" fill="var(--ac)"/>`;
     s+=`<text x="${px(p)+dx/m*9}" y="${py(p)+dy/m*9+4}" font-size="${env.hf}" text-anchor="middle" fill="var(--ac)" stroke="var(--card)" stroke-width="2.5" paint-order="stroke">${h.n}</text>`});
   if(env.sel){const q=sh(env.sel.p),left=px(q)>220;
     s+=`<line x1="150" y1="150" x2="${px(q)}" y2="${py(q)}" stroke="var(--sp)" stroke-width="2.5" stroke-dasharray="7 4"/>`;
-    s+=`<path d="M${px(q)} ${py(q)-9}l9 9l-9 9l-9 -9Z" fill="var(--sp)" stroke="#fff" stroke-width="1.5"/>`;
+    s+=`<path class="mk" data-c="${px(q)},${py(q)}" d="M${px(q)} ${py(q)-9}l9 9l-9 9l-9 -9Z" fill="var(--sp)" stroke="#fff" stroke-width="1.5"/>`;
     s+=`<text x="${px(q)+(left?-8:8)}" y="${py(q)-8}" font-size="18" font-weight="600" text-anchor="${left?'end':'start'}" fill="var(--sp)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${env.sel.len.toFixed(0)}呎</text>`}
   return s}
 /* 符規／不符規 */
@@ -587,10 +588,10 @@ function plot(imp,aim,center,env){
   const px=p=>150+p.e*k, py=p=>150-p.n*k;
   if(env)s+=drawEnv(env,o,k,A);
   if(center==="t"&&rA>0.01)
-    {s+=`<path d="M${px(A)-6} ${py(A)}h12M${px(A)} ${py(A)-6}v12" stroke="var(--ac)" stroke-width="3"/>`;
+    {s+=`<path class="mk" data-c="${px(A)},${py(A)}" d="M${px(A)-6} ${py(A)}h12M${px(A)} ${py(A)-6}v12" stroke="var(--ac)" stroke-width="3"/>`;
     const left=px(A)>200, ty=py(A)<30?py(A)+20:py(A)-9;
     s+=`<text x="${px(A)+(left?-9:9)}" y="${ty}" font-size="19" font-weight="600" text-anchor="${left?'end':'start'}" fill="var(--ac)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${rA.toFixed(0)}呎</text>`;}
-  if(!blank)s+=`<circle cx="${px(I)}" cy="${py(I)}" r="6" fill="var(--rd)" stroke="#fff" stroke-width="1.5"/>`;
+  if(!blank)s+=`<circle class="mk" data-c="${px(I)},${py(I)}" cx="${px(I)}" cy="${py(I)}" r="6" fill="var(--rd)" stroke="#fff" stroke-width="1.5"/>`;
   $('plot').innerHTML=s;
   const ring=rI<=75?"第一圈內":rI<=150?"第二圈內":rI<=300?"第三圈內":"三環外";
   $('ptxt').innerHTML=`距${center==="a"?"瞄準點":"目標"} <b>${rI.toFixed(1)}</b> 呎，${ring}`+
@@ -702,16 +703,33 @@ document.querySelectorAll('#v1 input').forEach(e=>e.addEventListener('input',()=
 
 /* ===== 三環靶縮放：雙指縮放、放大後單指拖曳、＋－⟲ 按鍵、連點兩下還原 ===== */
 document.addEventListener('gesturestart',e=>e.preventDefault());   /* 避免整頁被縮放 */
+/* 放大倍率 z 時，把文字與標記以自身位置為中心縮回 1/z，畫面上看起來大小不變 */
+function counterScale(svg,z){
+  const set=(el,x,y)=>{
+    if(z===1||!isFinite(x)||!isFinite(y)){el.removeAttribute('transform');return}
+    el.setAttribute('transform',`translate(${x} ${y}) scale(${1/z}) translate(${-x} ${-y})`)};
+  svg.querySelectorAll('text').forEach(t=>set(t,parseFloat(t.getAttribute('x')),parseFloat(t.getAttribute('y'))));
+  svg.querySelectorAll('.mk').forEach(m=>{const c=(m.dataset.c||'').split(',').map(parseFloat);set(m,c[0],c[1])});
+  /* 線條粗細與虛線長度也除以 z，畫面上的線寬維持不變 */
+  svg.querySelectorAll('[stroke]:not(text):not(.mk)').forEach(e=>{   /* 文字與標記已整體縮回，不再重複處理 */
+    if(e.dataset.sw===undefined)e.dataset.sw=e.getAttribute('stroke-width')||'1';
+    e.setAttribute('stroke-width',(parseFloat(e.dataset.sw)/z).toFixed(3));
+    const d=e.getAttribute('stroke-dasharray');
+    if(d){if(e.dataset.da===undefined)e.dataset.da=d;
+      e.setAttribute('stroke-dasharray',e.dataset.da.split(/\s+/).map(v=>(parseFloat(v)/z).toFixed(2)).join(' '))}
+  });
+}
 function zoomable(svgId){
   const svg=$(svgId), wrap=svg.parentElement, bar=document.querySelector(`.zb[data-svg="${svgId}"]`);
   let z=1,tx=0,ty=0,pinch=null,pan=null; const pts=new Map();
   const apply=()=>{const w=svg.clientWidth,h=svg.clientHeight;
     tx=Math.min(0,Math.max(w*(1-z),tx)); ty=Math.min(0,Math.max(h*(1-z),ty));
-    svg.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;
+    svg.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;counterScale(svg,z);
     wrap.style.touchAction=z>1?'none':'pan-y'};
   const base=()=>{const r=wrap.getBoundingClientRect();return{x:r.left+(wrap.clientWidth-svg.clientWidth)/2,y:r.top}};
   const zoomAt=(nz,cx,cy)=>{nz=Math.min(6,Math.max(1,nz));tx=cx-(cx-tx)*(nz/z);ty=cy-(cy-ty)*(nz/z);z=nz;apply()};
   const reset=()=>{z=1;tx=0;ty=0;apply()};
+  new MutationObserver(()=>counterScale(svg,z)).observe(svg,{childList:true});
   wrap.addEventListener('pointerdown',e=>{
     pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===2){const [a,b]=[...pts.values()],bs=base();
