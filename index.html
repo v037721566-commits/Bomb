@@ -399,6 +399,19 @@ body{touch-action:pan-x pan-y}
   #v1 .rbox.r2 .tot b u{font-size:13px}
 }
 /* v1.54 靶圖放大時：線條粗細、文字與標記維持原本大小，只有圖形本身放大 */
+/* v1.56 靶圖：彈著距離、瞄準距離數字加大 */
+.pd{display:flex;justify-content:center;align-items:baseline;gap:6px 22px;flex-wrap:wrap;margin-bottom:2px}
+.pd span{font-size:19px;white-space:nowrap}
+.pd small{font-size:13px;color:var(--sub)}
+.pd .big{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums}
+.pd .big.bred{color:var(--rd)}
+.pd .big.bblue{color:var(--ac)}
+.pl{font-size:15px;line-height:1.5}
+@media (orientation:landscape){
+  .pd span{font-size:14px}.pd small{font-size:10px}
+  .pd .big{font-size:26px}
+  .pl{font-size:11px;line-height:1.35}
+}
 </style>
 </head>
 <body>
@@ -496,7 +509,7 @@ body{touch-action:pan-x pan-y}
 
 <input id="snext" class="sent" type="text" inputmode="decimal" autocomplete="off" aria-hidden="true">
 <script>
-const VERSION="v1.55";
+const VERSION="v1.56";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -590,12 +603,15 @@ function plot(imp,aim,center,env){
   if(center==="t"&&rA>0.01)
     {s+=`<path class="mk" data-c="${px(A)},${py(A)}" d="M${px(A)-6} ${py(A)}h12M${px(A)} ${py(A)-6}v12" stroke="var(--ac)" stroke-width="3"/>`;
     const left=px(A)>200, ty=py(A)<30?py(A)+20:py(A)-9;
-    s+=`<text x="${px(A)+(left?-9:9)}" y="${ty}" font-size="19" font-weight="600" text-anchor="${left?'end':'start'}" fill="var(--ac)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${rA.toFixed(0)}呎</text>`;}
+    s+=`<text x="${px(A)+(left?-9:9)}" y="${ty}" font-size="25" font-weight="700" text-anchor="${left?'end':'start'}" fill="var(--ac)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${rA.toFixed(0)}呎</text>`;}
   if(!blank)s+=`<circle class="mk" data-c="${px(I)},${py(I)}" cx="${px(I)}" cy="${py(I)}" r="6" fill="var(--rd)" stroke="#fff" stroke-width="1.5"/>`;
+  if(!blank&&rI>0.5){const lf=px(I)>200;
+    s+=`<text x="${px(I)+(lf?-12:12)}" y="${Math.min(py(I)+28,288)}" font-size="25" font-weight="700" text-anchor="${lf?'end':'start'}" fill="var(--rd)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${rI.toFixed(0)}呎</text>`}
   $('plot').innerHTML=s;
   const ring=rI<=75?"第一圈內":rI<=150?"第二圈內":rI<=300?"第三圈內":"三環外";
-  $('ptxt').innerHTML=`距${center==="a"?"瞄準點":"目標"} <b>${rI.toFixed(1)}</b> 呎，${ring}`+
-    (center==="t"&&rA>0.01?`　<span style="color:var(--ac)">✚瞄準點（距靶心 ${rA.toFixed(1)} 呎）</span>`:"")+`　<span style="color:var(--rd)">●彈著</span>`+(env?`　<span style="color:var(--ac)">藍線＝規格範圍，數字＝航向點鐘</span>`:"")+(env&&env.sel?`　<span style="color:var(--sp)">◆紫線＝${env.selLabel}規格邊界至靶心</span>`:"");
+  $('ptxt').innerHTML=`<div class="pd"><span>彈著距離<small>（距${center==="a"?"瞄準點":"靶心"}）</small> <b class="big bred">${rI.toFixed(1)}</b> 呎</span>`+
+    (center==="t"&&rA>0.01?`<span>瞄準距離<small>（距靶心）</small> <b class="big bblue">${rA.toFixed(1)}</b> 呎</span>`:"")+`</div>`+
+    `<div class="pl">${ring}`+(center==="t"&&rA>0.01?`　<span style="color:var(--ac)">✚瞄準點</span>`:"")+`　<span style="color:var(--rd)">●彈著</span>`+(env?`　<span style="color:var(--ac)">藍線＝規格範圍，數字＝航向點鐘</span>`:"")+(env&&env.sel?`　<span style="color:var(--sp)">◆紫線＝${env.selLabel}規格邊界至靶心</span>`:"")+`</div>`;
 }
 
 function calc(){
