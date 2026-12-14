@@ -399,6 +399,11 @@ body{touch-action:pan-x pan-y}
   #v1 .rbox.r2 .tot b u{font-size:13px}
 }
 /* v1.54 靶圖放大時：線條粗細、文字與標記維持原本大小，只有圖形本身放大 */
+/* v1.60 規格值換算框：標題較長時換行，框寬與其他框一致 */
+.card.rs .rbox.r2{flex:0 0 88%;width:auto;min-width:0}
+.card.rs .rbox.r2 .ttl{white-space:normal;line-height:1.25}
+.card.rs .rbox.r2 .cv{width:auto;min-height:0}
+@media (orientation:landscape){.card.rs .rbox.r2{flex-basis:80%}}
 </style>
 </head>
 <body>
@@ -449,7 +454,6 @@ body{touch-action:pan-x pan-y}
       <div class="cv">
         <div class="outs">
           <div class="tot"><span>距靶心</span><b><i id="b3_ft">–</i><u>呎</u></b></div>
-          <div class="tot"><span>距瞄準點</span><b><i id="b3_out">–</i><u>呎</u></b></div>
         </div>
       </div>
     </div>
@@ -486,7 +490,7 @@ body{touch-action:pan-x pan-y}
   系統＋人為（徑向密位誤差）＝√(橫向地面誤差²＋縱向地面誤差²)。<br>
   系統（排除人為瞄準偏差）：瞄準點偏離密位與「系統＋人為」同一單位（視線投影後的徑向密位），方向為瞄準點點鐘（航向12點）。換算成呎：偏離呎數＝密位×斜距÷1000÷√((投彈高度÷斜距×cosθ)²＋sin²θ)（θ為瞄準點點鐘角）；彈著位置減去瞄準點位置後，同樣換算並開根號。未填視為0，需有斜距。<br>
   <b>規格值（密位）</b>：與「系統＋人為」「系統」各自比較，不大於規格值為「符規」，大於為「不符規」（以畫面顯示的兩位小數比較）。<br>
-  <b>規格值換算：密位→呎</b>（相對航向之彈著誤差向右滑）：輸入點鐘（磁北12點），算出該方向規格邊界距靶心、距瞄準點的呎數；勾選「顯示規格範圍」時，圖上會畫出紫色虛線與◆標記（從靶心連到該方向的規格邊界），和紅點的「彈著」不同色。<br>
+  <b>規格值換算：密位→呎</b>：以「瞄準偏差 0 點鐘、0 密位」的規格範圍（橢圓中心＝靶心）計算。彈著點鐘（磁北12點）減去航向，換成航向點鐘，算出該方向距靶心的規格邊界呎數。標題「y航向x點鐘」的 y 是投彈條件的航向、x 是彈著點鐘。勾選「顯示規格範圍」時，紫色虛線與◆標記畫出這個距離：<b>靶心、紫點、紅色彈著在同一直線上</b><br>
   勾選<b>「顯示規格範圍」</b>：三環靶上出現以瞄準點為中心、各點鐘規格值連成的藍色封閉線。規格範圍<b>一律用航向來算</b>：藍線上的圓點與數字是<b>航向整點</b>方向（航向＝12）從瞄準點起算的規格邊界，靶心選「目標」或「瞄準點」都相同；規格值（密位）依視線投影換成地面呎數，所以沿航向較長、橫向較短。需航向、投彈高度、斜距、規格值。<br>
   <b>三環靶</b>以磁北為12點（磁北朝上、東在右）：彈著點依彈著點鐘畫出，瞄準點由航向轉成磁北方位後畫出。半徑75、150、300呎。<br>
   1浬＝6076.12呎。未填斜距或投彈高度則不顯示密位。</details>
@@ -495,7 +499,7 @@ body{touch-action:pan-x pan-y}
 
 <input id="snext" class="sent" type="text" inputmode="decimal" autocomplete="off" aria-hidden="true">
 <script>
-const VERSION="v1.58";
+const VERSION="v1.60";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -541,19 +545,24 @@ function hourPoints(g,hdg,mode){
   for(let k=0;k<12;k++)out.push({n:k||12,p:g.toNE(g.at(k*30*D))});
   return out;
 }
+/* 規格值換算：以「瞄準偏差 0 點鐘、0 密位」的規格範圍（橢圓中心＝靶心）計算。
+   彈著點鐘（磁北12點）減去航向 → 航向點鐘 → 該方向距靶心的規格邊界呎數。
+   此點在靶心經過彈著點的直線上，所以靶心、紫點、彈著在同一直線上。 */
+function specAt0(g,hdg,ang){
+  const rel=(((ang-hdg)%360+360)%360)*D,L=g.Lg(rel);
+  return{L,q:{a:L*Math.cos(rel),c:L*Math.sin(rel)}};
+}
 function buildEnv(g,hdg,mode,ang){
   const pts=[];for(let i=0;i<72;i++)pts.push(g.toNE(g.at(i*5*D)));
   const env={pts,hours:hourPoints(g,hdg,mode),hf:16,aim:g.toNE(g.aimF),sel:null,selLabel:clkLabel(ang)};
-  if(ang!==null){const th=(((ang-hdg)%360+360)%360)*D,L=g.Lg(th),q=g.at(th);
-    env.sel={p:g.toNE(q),len:mode==="a"?L:Math.hypot(q.a,q.c)}}
+  if(ang!==null){const r=specAt0(g,hdg,ang);
+    env.sel={p:g.toNE(r.q),len:mode==="a"?Math.hypot(r.q.a-g.aimF.a,r.q.c-g.aimF.c):r.L}}
   return env;
 }
-/* 規格值換算（密位→呎）：X點鐘方向的規格邊界，距靶心／距瞄準點 */
+/* 規格值換算（密位→呎）：距靶心 */
 function specConv(g,hdg,mode,ang){
-  if(!g||ang===null){$('b3_ft').textContent=$('b3_out').textContent="–";return}
-  const th=(((ang-hdg)%360+360)%360)*D,L=g.Lg(th),q=g.at(th);
-  $('b3_ft').textContent=(mode==="a"?L:Math.hypot(q.a,q.c)).toFixed(1);
-  $('b3_out').textContent=L.toFixed(1);
+  if(!g||ang===null){$('b3_ft').textContent="–";return}
+  $('b3_ft').textContent=specAt0(g,hdg,ang).L.toFixed(1);
 }
 function drawEnv(env,o,k,A){
   const sh=p=>({n:p.n-o.n,e:p.e-o.e}),px=p=>150+p.e*k,py=p=>150-p.n*k;
@@ -603,7 +612,7 @@ function calc(){
         am=parseFloat($('am').value)||0, aang=ck('ah'),
         ang=ck('hc'), spec1=parseFloat($('spec1').value), showEnv=$('showenv').checked;
   const rng=$('ru').value==="nm"?rngIn*NM:rngIn;
-  $('r2ttl').textContent=(ang===null?"":clkLabel(ang))+"規格值換算：密位→呎";   /* x點鐘＝彈著輸入的點鐘 */
+  $('r2ttl').textContent=(isNaN(hdg)?"":(+hdg.toFixed(1))+"航向")+(ang===null?"":clkLabel(ang))+"規格值換算：密位→呎";   /* y＝投彈條件的航向，x＝彈著點鐘 */
   const cm=$('ctr').value, g=specGeom(hdg,alt,rng,spec1,aang,am);
   const env=(showEnv&&g)?buildEnv(g,hdg,cm,ang):null;
   specConv(g,hdg,cm,ang);
