@@ -487,8 +487,8 @@ body{touch-action:pan-x pan-y}
   系統＋人為（徑向密位誤差）＝√(橫向地面誤差²＋縱向地面誤差²)。<br>
   系統（排除人為瞄準偏差）：瞄準點偏離密位與「系統＋人為」同一單位（視線垂直面投影後的徑向密位），方向為瞄準點點鐘（航向12點）。換算成呎：偏離呎數＝密位×斜距÷1000÷√((投彈高度÷斜距×cosθ)²＋sin²θ)（θ為瞄準點點鐘角）；彈著位置減去瞄準點位置後，同樣換算並開根號。未填視為0，需有斜距。<br>
   <b>規格值（密位）</b>：與「系統＋人為」「系統」各自比較，不大於規格值為「符規」，大於為「不符規」（以畫面顯示的兩位小數比較）。<br>
-  <b>規格值換算：密位→呎</b>：以「瞄準偏差 0 點鐘、0 密位」的規格範圍（橢圓中心＝靶心）計算。彈著點鐘（磁北12點）減去航向，換成航向點鐘，算出該方向距靶心的規格邊界呎數。標題「y航向x點鐘」的 y 是投彈條件的航向、x 是彈著點鐘。勾選「顯示規格範圍」時，紫色虛線與◆標記畫出這個距離：<b>靶心、紫點、紅色彈著在同一直線上</b><br>
-  勾選<b>「顯示規格範圍」</b>：三環靶上出現以瞄準點為中心、各點鐘規格值連成的藍色封閉線。規格範圍<b>一律用航向來算</b>：藍線上的圓點與數字是<b>航向整點</b>方向（航向＝12）從瞄準點起算的規格邊界，靶心選「目標」或「瞄準點」都相同；規格值（密位）依視線垂直面投影換成地面呎數，所以沿航向較長、橫向較短。需航向、投彈高度、斜距、規格值。<br>
+
+  勾選<b>「顯示規格範圍」</b>：三環靶上出現以瞄準點為中心、各點鐘規格值連成的藍色封閉線；<b>點藍線上的整點鐘數字或圓點</b>，會從瞄準點畫一條連線到該點，並顯示距瞄準點的呎數，再點一次取消。規格範圍<b>一律用航向來算</b>：藍線上的圓點與數字是<b>航向整點</b>方向（航向＝12）從瞄準點起算的規格邊界，靶心選「目標」或「瞄準點」都相同；規格值（密位）依視線垂直面投影換成地面呎數，所以沿航向較長、橫向較短。需航向、投彈高度、斜距、規格值。<br>
   <b>三環靶</b>以磁北為12點（磁北朝上、東在右）：彈著點依彈著點鐘畫出，瞄準點由航向轉成磁北方位後畫出。半徑75、150、300呎。<br>
   1浬＝6076.12呎。未填斜距或投彈高度則不顯示密位。</details>
   </div>
@@ -496,7 +496,7 @@ body{touch-action:pan-x pan-y}
 
 <input id="snext" class="sent" type="text" inputmode="decimal" autocomplete="off" aria-hidden="true">
 <script>
-const VERSION="v1.61";
+const VERSION="v1.62";
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 /* 航向：0～360，可含小數；1、01、001 都可（360 視同 0）；超出範圍視為未輸入並標紅框 */
@@ -543,19 +543,9 @@ function hourPoints(g,hdg,mode){
   for(let k=0;k<12;k++)out.push({n:k||12,k,p:g.toNE(g.at(k*30*D)),L:g.Lg(k*30*D)});   /* L＝該航向點鐘規格邊界距瞄準點的呎數 */
   return out;
 }
-/* 規格值換算：以「瞄準偏差 0 點鐘、0 密位」的規格範圍（橢圓中心＝靶心）計算。
-   彈著點鐘（磁北12點）減去航向 → 航向點鐘 → 該方向距靶心的規格邊界呎數。
-   此點在靶心經過彈著點的直線上，所以靶心、紫點、彈著在同一直線上。 */
-function specAt0(g,hdg,ang){
-  const rel=(((ang-hdg)%360+360)%360)*D,L=g.Lg(rel);
-  return{L,q:{a:L*Math.cos(rel),c:L*Math.sin(rel)}};
-}
 function buildEnv(g,hdg,mode,ang){
   const pts=[];for(let i=0;i<72;i++)pts.push(g.toNE(g.at(i*5*D)));
-  const env={pts,hours:hourPoints(g,hdg,mode),hf:16,aim:g.toNE(g.aimF),sel:null,selLabel:clkLabel(ang)};
-  if(ang!==null){const r=specAt0(g,hdg,ang);
-    env.sel={p:g.toNE(r.q),len:mode==="a"?Math.hypot(r.q.a-g.aimF.a,r.q.c-g.aimF.c):r.L}}
-  return env;
+  return{pts,hours:hourPoints(g,hdg,mode),hf:16,aim:g.toNE(g.aimF)};
 }
 function drawEnv(env,o,k,A){
   const sh=p=>({n:p.n-o.n,e:p.e-o.e}),px=p=>150+p.e*k,py=p=>150-p.n*k;
@@ -564,13 +554,10 @@ function drawEnv(env,o,k,A){
     s+=`<circle class="mk" data-c="${px(p)},${py(p)}" cx="${px(p)}" cy="${py(p)}" r="3" fill="var(--ac)"/>`;
     s+=`<text x="${px(p)+dx/m*9}" y="${py(p)+dy/m*9+4}" font-size="${env.hf}" text-anchor="middle" fill="var(--ac)" stroke="var(--card)" stroke-width="2.5" paint-order="stroke">${h.n}</text>`;
     if(selHour===h.k){
+      s+=`<line x1="${px(A)}" y1="${py(A)}" x2="${px(p)}" y2="${py(p)}" stroke="var(--ac)" stroke-width="3.5"/>`;   /* 瞄準點 → 該整點鐘的連線 */
       s+=`<circle class="mk" data-c="${px(p)},${py(p)}" cx="${px(p)}" cy="${py(p)}" r="9" fill="none" stroke="var(--ac)" stroke-width="3"/>`;
       s+=`<text x="${px(p)+dx/m*30}" y="${py(p)+dy/m*30+9}" font-size="30" font-weight="700" text-anchor="middle" fill="var(--ac)" stroke="var(--card)" stroke-width="3.5" paint-order="stroke">${h.L.toFixed(0)}呎</text>`}
     s+=`<circle class="mk hit" data-k="${h.k}" data-c="${px(p)},${py(p)}" cx="${px(p)}" cy="${py(p)}" r="16" fill="rgba(0,0,0,0.001)"/>`});
-  if(env.sel){const q=sh(env.sel.p),left=px(q)>220;
-    s+=`<line x1="150" y1="150" x2="${px(q)}" y2="${py(q)}" stroke="var(--sp)" stroke-width="2.5" stroke-dasharray="7 4"/>`;
-    s+=`<path class="mk" data-c="${px(q)},${py(q)}" d="M${px(q)} ${py(q)-9}l9 9l-9 9l-9 -9Z" fill="var(--sp)" stroke="#fff" stroke-width="1.5"/>`;
-    s+=`<text x="${px(q)+(left?-8:8)}" y="${py(q)-8}" font-size="30" font-weight="700" text-anchor="${left?'end':'start'}" fill="var(--sp)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${env.sel.len.toFixed(0)}呎</text>`}
   return s}
 /* 符規／不符規 */
 function chip(id,val,spec){const el=$(id);
@@ -600,7 +587,7 @@ function plot(imp,aim,center,env){
   $('plot').innerHTML=s;
   const ring=rI<=75?"第一圈內":rI<=150?"第二圈內":rI<=300?"第三圈內":"三環外";
   $('ptxt').innerHTML=`距${center==="a"?"瞄準點":"目標"} <b>${rI.toFixed(1)}</b> 呎，${ring}`+
-    (center==="t"&&rA>0.01?`　<span style="color:var(--ac)">✚瞄準點（距靶心 ${rA.toFixed(1)} 呎）</span>`:"")+`　<span style="color:var(--rd)">●彈著</span>`+(env?`　<span style="color:var(--ac)">藍線＝規格範圍，數字＝航向點鐘（點數字可看距瞄準點）</span>`:"")+(env&&selHour!==null?`　<span style="color:var(--ac);font-weight:700">航向${env.hours[selHour].n}點鐘：距瞄準點 ${env.hours[selHour].L.toFixed(1)} 呎</span>`:"")+(env&&env.sel?`　<span style="color:var(--sp)">◆紫線＝${env.selLabel}規格邊界至靶心</span>`:"");
+    (center==="t"&&rA>0.01?`　<span style="color:var(--ac)">✚瞄準點（距靶心 ${rA.toFixed(1)} 呎）</span>`:"")+`　<span style="color:var(--rd)">●彈著</span>`+(env?`　<span style="color:var(--ac)">藍線＝規格範圍，數字＝航向點鐘（點數字可看距瞄準點）</span>`:"")+(env&&selHour!==null?`　<span style="color:var(--ac);font-weight:700">航向${env.hours[selHour].n}點鐘：距瞄準點 ${env.hours[selHour].L.toFixed(1)} 呎</span>`:"");
 }
 
 function calc(){
